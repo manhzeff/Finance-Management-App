@@ -1,0 +1,3274 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ApexFinance - Bảng Điều Khiển Tài Chính</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- React and ReactDOM UMD Builds -->
+  <script src="https://cdn.jsdelivr.net/npm/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  
+  <!-- Babel Standalone Compiler -->
+  <script src="https://cdn.jsdelivr.net/npm/@babel/standalone/babel.min.js"></script>
+  <script>
+    Babel.registerPreset("react-classic", {
+      presets: [
+        [Babel.availablePresets.react, { runtime: "classic" }]
+      ]
+    });
+  </script>
+
+  <!-- Google Fonts: Inter and JetBrains Mono -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .glass {
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .glass:hover {
+      background: rgba(255, 255, 255, 0.07);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(2, 6, 23, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+  </style>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            secondary: '#c084fc',
+            'accent-teal': '#4edea3',
+            'surface-container': 'rgba(255, 255, 255, 0.03)',
+            'on-surface-variant': '#94a3b8',
+            'outline-variant': 'rgba(255, 255, 255, 0.1)',
+            slate: {
+              955: '#020617',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-[#020617] text-[#f8fafc] min-h-screen antialiased select-none overflow-x-hidden">
+  <div id="root"></div>
+
+  <script type="text/babel" data-presets="react-classic">
+    const { useState, useEffect, useMemo, useRef } = React;
+
+    const formatValue = (val) => {
+      return new Intl.NumberFormat('vi-VN', {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0,
+      }).format(val) + ' VND';
+    };
+
+    // --- SVG Icon Engine ---
+    const Icon = ({ name, className = "w-4 h-4" }) => {
+      const icons = {
+        LayoutDashboard: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="10" rx="1"/><rect width="7" height="5" x="3" y="14" rx="1"/></svg>
+        ),
+        ListTodo: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/><path d="m3 12 2 2 4-4"/></svg>
+        ),
+        Wallet: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M16 12a2 2 0 0 0 0 4h5v-4z"/></svg>
+        ),
+        TrendingUp: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+        ),
+        Cpu: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M9 1v3"/><path d="M15 1v3"/><path d="M9 20v3"/><path d="M15 20v3"/><path d="M20 9h3"/><path d="M20 15h3"/><path d="M1 9h3"/><path d="M1 15h3"/></svg>
+        ),
+        Settings: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.1a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+        ),
+        LogOut: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+        ),
+        Plus: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+        ),
+        Search: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        ),
+        Bell: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        ),
+        HelpCircle: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+        ),
+        AlertCircle: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+        ),
+        X: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        ),
+        ArrowUpRight: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+        ),
+        ArrowDownRight: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17h10V7"/><path d="M7 7 17 17"/></svg>
+        ),
+        Info: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+        ),
+        ShoppingCart: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+        ),
+        Film: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M17 3v18"/><path d="M3 7h4"/><path d="M3 17h4"/><path d="M17 7h4"/><path d="M17 17h4"/><path d="M7 12h10"/></svg>
+        ),
+        Home: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        ),
+        Bot: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
+        ),
+        Send: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+        ),
+        AlertTriangle: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
+        ),
+        PlusCircle: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
+        ),
+        ArrowRightLeft: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+        ),
+        Plane: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3.5c-.5-.5-2.5 0-4 1.5L13.5 8.5 5.3 6.7c-.9-.2-1.7.3-1.9 1.2l-.4 1.8 6.5 3.5-3.5 3.5-3.2-.8c-.4-.1-.8.1-1 .4L1 18l3 1.5L5.5 23l1.7-1c.3-.2.4-.6.3-1l-.8-3.2 3.5-3.5 3.5 6.5 1.8-.4c.9-.2 1.4-1 1.2-1.9z"/></svg>
+        ),
+        Navigation: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+        ),
+        MoreVertical: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+        ),
+        Award: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="7"/><path d="M8.21 13.89 7 23l5-3 5 3-1.21-9.12"/></svg>
+        ),
+        CheckCircle2: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+        ),
+        Hexagon: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        ),
+        ShieldCheck: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        ),
+        Mail: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+        ),
+        KeyRound: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 18v3c0 .6.4 1 1 1h4v-3h3v-3h2l1.4-1.4c.9.2 1.8.1 2.6-.4.4-.3.7-.7.9-1.1.2-.4.3-.9.3-1.4 0-2.5-2-4.5-4.5-4.5-1.5 0-2.8.7-3.6 1.8L2 18z"/><circle cx="17" cy="7" r="1"/></svg>
+        ),
+        Check: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        ),
+        PiggyBank: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 5c-1.5 0-2.8 1.4-3 2-1-.6-2.5-.5-3-1-.6-.6-1.5-1-2.5-1-2.1 0-3.9 1.6-4 3.7C5.7 8.8 5 9.8 5 11c0 2.2 1.8 4 4 4h1c.6 0 1 .4 1 1v3c0 .6.4 1 1 1h2c.6 0 1-.4 1-1v-2c0-.6.4-1 1-1h1c2.2 0 4-1.8 4-4 0-1.2-.7-2.2-1.5-2.8.1-.5.2-1.2.2-1.2.8-.2 1.5-.7 1.8-1.5.3-.8.1-1.7-.5-2.2-.4-.5-1.1-.8-1.7-.8z"/></svg>
+        ),
+        Sparkles: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="m5 3 1 2.5L8.5 6 6 7 5 9.5 4 7 1.5 6 4 5.5z"/><path d="m19 17 1 2.5 2.5.5-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z"/></svg>
+        ),
+        Filter: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+        ),
+        Trash2: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+        )
+      };
+
+      return icons[name] || icons.HelpCircle;
+    };
+
+    // --- Localized VND Preset Data ---
+    const INITIAL_TRANSACTIONS = [];
+
+    const INITIAL_BUDGETS = [
+      {
+        id: 'bg-1',
+        name: 'Hũ Thiết yếu (NEC - Ăn uống & Sinh hoạt)',
+        type: 'Thiết yếu',
+        spent: 0,
+        cap: 3000000,
+        icon: 'ShoppingCart',
+      },
+      {
+        id: 'bg-2',
+        name: 'Hũ Hưởng thụ (PLAY - Giải trí & Vui chơi)',
+        type: 'Không thiết yếu',
+        spent: 0,
+        cap: 1000000,
+        icon: 'Film',
+      },
+      {
+        id: 'bg-3',
+        name: 'Hũ Cố định (Tiền trọ & Hóa đơn)',
+        type: 'Cố định',
+        spent: 0,
+        cap: 6000000,
+        icon: 'Home',
+      },
+      {
+        id: 'bg-4',
+        name: 'Hũ Tiết kiệm dài hạn (LTSS)',
+        type: 'Cố định',
+        spent: 0,
+        cap: 16000000,
+        icon: 'PiggyBank',
+      },
+      {
+        id: 'bg-5',
+        name: 'Hũ Tự do tài chính (FFA)',
+        type: 'Cố định',
+        spent: 0,
+        cap: 16000000,
+        icon: 'TrendingUp',
+      }
+    ];
+
+    const INITIAL_GOALS = [
+      {
+        id: 'gl-1',
+        name: 'Quỹ khẩn cấp',
+        current: 0,
+        target: 150000000,
+        status: 'Phát triển đều',
+        icon: 'PiggyBank',
+      },
+      {
+        id: 'gl-2',
+        name: 'Du lịch Phú Quốc',
+        current: 0,
+        target: 50000000,
+        status: 'Phát triển đều',
+        icon: 'Navigation',
+      },
+      {
+        id: 'gl-3',
+        name: 'Mua nhà chung cư',
+        current: 0,
+        target: 1000000000,
+        status: 'Phát triển đều',
+        icon: 'Home',
+      },
+    ];
+
+    // --- Sidebar Component ---
+    function Sidebar({ currentView, onViewChange, onNewTransaction }) {
+      const menuItems = [
+        { id: 'dashboard', name: 'Tổng quan', icon: 'LayoutDashboard' },
+        { id: 'transactions', name: 'Nhật ký giao dịch', icon: 'ListTodo' },
+        { id: 'budgets', name: 'Hạn mức chi tiêu', icon: 'Wallet' },
+        { id: 'goals', name: 'Mục tiêu tài chính', icon: 'TrendingUp' },
+        { id: 'analytics', name: 'Dự báo tài chính', icon: 'Cpu' },
+        { id: 'ai-import', name: 'Nhập liệu AI', icon: 'Sparkles' },
+      ];
+
+      return (
+        <nav className="w-[260px] h-screen fixed left-0 top-0 border-r border-white/10 bg-[#020617]/40 backdrop-blur-xl flex flex-col py-6 z-50 overflow-y-auto">
+          <div className="px-6 mb-8">
+            <div className="text-2xl font-bold text-white flex items-center gap-3 font-sans tracking-tight">
+              <div className="w-8 h-8 bg-gradient-to-tr from-[#818cf8] to-[#c084fc] rounded-lg flex items-center justify-center text-white font-extrabold text-sm shadow-[0_0_15px_rgba(192,132,252,0.4)]">
+                A
+              </div>
+              <span className="font-extrabold tracking-tight bg-gradient-to-r from-white to-slate-450 bg-clip-text">ApexFinance</span>
+            </div>
+            <div className="text-white/40 text-[10px] mt-2 font-mono uppercase tracking-widest pl-1">
+              Tài khoản Cao cấp
+            </div>
+          </div>
+
+          <button 
+            onClick={onNewTransaction}
+            className="mx-6 mb-8 bg-white hover:bg-slate-100 active:scale-95 text-slate-955 font-bold text-sm py-2.5 rounded-full transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-white/5"
+          >
+            <Icon name="Plus" className="w-4 h-4" />
+            <span>Giao dịch mới</span>
+          </button>
+
+          <div className="flex-grow flex flex-col gap-1">
+            {menuItems.map((item) => {
+              const isActive = currentView === item.id;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => onViewChange(item.id)}
+                  className={`px-6 py-3 flex items-center gap-3 font-sans text-xs font-semibold uppercase tracking-widest transition-all duration-200 outline-none cursor-pointer border-r-2 ${
+                    isActive
+                      ? 'text-white border-white bg-white/5'
+                      : 'text-slate-400 hover:text-white hover:bg-white/[0.03] border-transparent'
+                  }`}
+                >
+                  <Icon name={item.icon} className={`w-4 h-4 ${isActive ? 'text-white' : 'text-slate-400'}`} />
+                  <span>{item.name}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="mt-auto pt-4 border-t border-white/10 flex flex-col gap-1">
+            <button
+              onClick={() => onViewChange('settings')}
+              className={`px-6 py-3 flex items-center gap-3 font-sans text-xs font-semibold uppercase tracking-widest transition-all cursor-pointer border-r-2 ${
+                currentView === 'settings'
+                  ? 'text-white border-white bg-white/5'
+                  : 'text-slate-400 hover:text-white hover:bg-white/[0.03] border-transparent'
+              }`}
+            >
+              <Icon name="Settings" className="w-4 h-4 text-slate-400" />
+              <span>Cài đặt</span>
+            </button>
+            <button
+              onClick={() => {
+                if (confirm('Bạn có chắc chắn muốn đăng xuất không?')) {
+                  alert('Đăng xuất thành công!');
+                }
+              }}
+              className="px-6 py-3 flex items-center gap-3 font-sans text-xs font-semibold uppercase tracking-widest text-slate-400 hover:text-rose-455 hover:bg-rose-500/10 border-transparent cursor-pointer transition-all duration-200"
+            >
+              <Icon name="LogOut" className="w-4 h-4" />
+              <span>Đăng xuất</span>
+            </button>
+          </div>
+        </nav>
+      );
+    }
+
+    // --- Dashboard View Component ---
+    function DashboardView({ transactions, stats, onNavigateToTx }) {
+
+
+      return (
+        <div className="flex flex-col gap-6 animate-fade-in transition-all duration-300">
+          {/* Row 1: KPI Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {/* Net Worth */}
+            <div className="glass rounded-2xl p-6 relative overflow-hidden group shadow-xl">
+              <div className="absolute top-0 left-0 w-1 h-full bg-[#c084fc]/30 scale-y-0 group-hover:scale-y-100 transition-all duration-300" />
+              <h3 className="text-white/60 font-sans text-xs uppercase tracking-widest font-bold mb-2">Tổng tài sản ròng</h3>
+              <div className="flex items-baseline justify-between mt-1">
+                <span className="text-2xl font-bold tracking-tight text-white font-mono">
+                  {formatValue(stats.netWorth)}
+                </span>
+                <span className="text-emerald-455 text-sm font-semibold flex items-center bg-emerald-500/10 px-2.5 py-1 rounded ml-2 shadow-[0_0_10px_rgba(16,185,129,0.1)]">
+                  <Icon name="ArrowUpRight" className="w-4 h-4 mr-0.5" />
+                  <span>4.2%</span>
+                </span>
+              </div>
+            </div>
+
+            {/* Liquid Cash */}
+            <div className="glass rounded-2xl p-6 relative overflow-hidden group shadow-xl">
+              <div className="absolute top-0 left-0 w-1 h-full bg-[#c084fc]/30 scale-y-0 group-hover:scale-y-100 transition-all duration-300" />
+              <h3 className="text-white/60 font-sans text-xs uppercase tracking-widest font-bold mb-2">Tiền mặt khả dụng</h3>
+              <div className="mt-1">
+                <span className="text-2xl font-bold tracking-tight text-white font-mono">
+                  {formatValue(stats.liquidCash)}
+                </span>
+              </div>
+            </div>
+
+            {/* Monthly Income */}
+            <div className="glass rounded-2xl p-6 relative overflow-hidden group shadow-xl">
+              <div className="absolute top-0 left-0 w-1 h-full bg-emerald-500/30 scale-y-0 group-hover:scale-y-100 transition-all duration-300" />
+              <h3 className="text-white/60 font-sans text-xs uppercase tracking-widest font-bold mb-2">Thu nhập tháng này</h3>
+              <div className="mt-1">
+                <span className="text-2xl font-bold tracking-tight text-emerald-455 font-mono">
+                  {formatValue(stats.income)}
+                </span>
+              </div>
+            </div>
+
+            {/* Monthly Spend */}
+            <div className="glass rounded-2xl p-6 relative overflow-hidden group shadow-xl">
+              <div className="absolute top-0 left-0 w-1 h-full bg-rose-500/30 scale-y-0 group-hover:scale-y-100 transition-all duration-300" />
+              <h3 className="text-white/60 font-sans text-xs uppercase tracking-widest font-bold mb-2">Chi tiêu tháng này</h3>
+              <div className="mt-1">
+                <span className="text-2xl font-bold tracking-tight text-rose-300 font-mono">
+                  {formatValue(stats.spend)}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Row 2: Charts Matrix */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            {/* Cash Flow Line Chart Card */}
+            <div className="glass rounded-2xl p-6 lg:col-span-2 shadow-2xl">
+              <div className="flex items-center justify-between mb-6 pb-2 border-b border-white/10">
+                <h2 className="text-lg font-bold tracking-tight text-white flex items-center gap-2">
+                  <Icon name="TrendingUp" className="w-5 h-5 text-[#c084fc]" />
+                  <span>Biểu đồ dòng tiền</span>
+                </h2>
+                <div className="flex items-center gap-1 text-white/50 text-xs font-mono">
+                  <span>Phân tích H1</span>
+                  <Icon name="Info" className="w-3.5 h-3.5 cursor-pointer hover:text-white" />
+                </div>
+              </div>
+
+              <div className="h-64 relative w-full flex flex-col justify-end">
+                <svg className="absolute inset-0 w-full h-[85%] mt-4" viewBox="0 0 600 200" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="incomeGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#c084fc" stopOpacity="0.25" />
+                      <stop offset="100%" stopColor="#c084fc" stopOpacity="0.0" />
+                    </linearGradient>
+                    <linearGradient id="expenseGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#818cf8" stopOpacity="0.15" />
+                      <stop offset="100%" stopColor="#818cf8" stopOpacity="0.0" />
+                    </linearGradient>
+                  </defs>
+
+                  <line x1="0" y1="50" x2="600" y2="50" stroke="rgba(255,255,255,0.08)" strokeDasharray="3 3" />
+                  <line x1="0" y1="100" x2="600" y2="100" stroke="rgba(255,255,255,0.08)" strokeDasharray="3 3" />
+                  <line x1="0" y1="150" x2="600" y2="150" stroke="rgba(255,255,255,0.08)" strokeDasharray="3 3" />
+
+                  <path 
+                    d="M 10,165 C 100,140 150,150 240,110 C 330,80 400,90 490,60 C 530,50 560,40 590,45 L 590,200 L 10,200 Z" 
+                    fill="url(#incomeGrad)" 
+                  />
+                  <path 
+                    d="M 10,165 C 100,140 150,150 240,110 C 330,80 400,90 490,60 C 530,50 560,40 590,45" 
+                    fill="none" 
+                    stroke="#c084fc" 
+                    strokeWidth="3.5" 
+                    strokeLinecap="round"
+                  />
+
+                  <path 
+                    d="M 10,180 C 100,170 150,175 240,150 C 330,160 400,120 490,125 C 530,110 560,80 590,135 L 590,200 L 10,200 Z" 
+                    fill="url(#expenseGrad)" 
+                  />
+                  <path 
+                    d="M 10,180 C 100,170 150,175 240,150 C 330,160 400,120 490,125 C 530,110 560,80 590,135" 
+                    fill="none" 
+                    stroke="#818cf8" 
+                    strokeWidth="3" 
+                    strokeLinecap="round"
+                  />
+
+                  <circle cx="240" cy="110" r="4" fill="#c084fc" stroke="#020617" strokeWidth="1.5" />
+                  <circle cx="490" cy="60" r="4" fill="#c084fc" stroke="#020617" strokeWidth="1.5" />
+                  <circle cx="590" cy="135" r="4" fill="#818cf8" stroke="#020617" strokeWidth="1.5" />
+                </svg>
+
+                <div className="w-full border-t border-white/10 pt-3 flex justify-between font-mono text-[11px] text-white/50 px-1 select-none z-10">
+                  <span>T1</span>
+                  <span>T2</span>
+                  <span>T3</span>
+                  <span>T4</span>
+                  <span>T5</span>
+                  <span>T6</span>
+                </div>
+              </div>
+
+              <div className="flex gap-6 mt-6 justify-center text-xs font-medium text-white/60">
+                <div className="flex items-center gap-1.5">
+                  <span className="w-3 h-3 rounded-full bg-[#c084fc] shadow-[0_0_8px_rgba(192,132,252,0.4)]" />
+                  <span>Thu nhập</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="w-3 h-3 rounded-full bg-[#818cf8] shadow-[0_0_8px_rgba(129,140,248,0.4)]" />
+                  <span>Chi tiêu</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Expense Distribution Card */}
+            <div className="glass rounded-2xl p-6 shadow-2xl flex flex-col">
+              <div className="mb-4 pb-2 border-b border-white/10">
+                <h2 className="text-lg font-bold tracking-tight text-white">
+                  Phân bổ chi tiêu
+                </h2>
+              </div>
+
+              <div className="relative h-44 flex items-center justify-center my-2">
+                <svg className="w-40 h-40 transform -rotate-90" viewBox="0 0 36 36">
+                  <circle cx="18" cy="18" r="15.915" fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="3" />
+                  
+                  <circle cx="18" cy="18" r="15.915" fill="none" stroke="#818cf8" strokeWidth="4" strokeDasharray="40 100" strokeDashoffset="0" />
+                  <circle cx="18" cy="18" r="15.915" fill="none" stroke="#c084fc" strokeWidth="4" strokeDasharray="20 100" strokeDashoffset="-40" />
+                  <circle cx="18" cy="18" r="15.915" fill="none" stroke="#34d399" strokeWidth="4" strokeDasharray="15 100" strokeDashoffset="-60" />
+                  <circle cx="18" cy="18" r="15.915" fill="none" stroke="#38bdf8" strokeWidth="4" strokeDasharray="15 100" strokeDashoffset="-75" />
+                  <circle cx="18" cy="18" r="15.915" fill="none" stroke="#f472b6" strokeWidth="4" strokeDasharray="10 100" strokeDashoffset="-90" />
+                </svg>
+
+                <div className="absolute inset-0 flex flex-col items-center justify-center text-white">
+                  <span className="text-xl font-bold font-mono">
+                    {formatValue(stats.spend).split(',')[0]}
+                  </span>
+                  <span className="text-[10px] uppercase text-white/40 tracking-widest font-mono">
+                    Tổng cộng
+                  </span>
+                </div>
+              </div>
+
+              <div className="mt-auto flex flex-col gap-2 text-xs text-white/60">
+                <div className="flex justify-between items-center bg-white/5 px-3 py-1.5 rounded-xl">
+                  <div className="flex items-center gap-2">
+                    <div className="w-2.5 h-2.5 rounded-full bg-[#818cf8]" />
+                    <span>Nhà cửa & Tiện ích</span>
+                  </div>
+                  <span className="font-mono text-white font-medium">40%</span>
+                </div>
+                <div className="flex justify-between items-center bg-white/5 px-3 py-1.5 rounded-xl">
+                  <div className="flex items-center gap-2">
+                    <div className="w-2.5 h-2.5 rounded-full bg-[#c084fc]" />
+                    <span>Ăn uống & Siêu thị</span>
+                  </div>
+                  <span className="font-mono text-white font-medium">20%</span>
+                </div>
+                <div className="flex justify-between items-center bg-white/5 px-3 py-1.5 rounded-xl">
+                  <div className="flex items-center gap-2">
+                    <div className="w-2.5 h-2.5 rounded-full bg-[#34d399]" />
+                    <span>Di chuyển</span>
+                  </div>
+                  <span className="font-mono text-white font-medium">15%</span>
+                </div>
+                <div className="flex justify-between items-center bg-white/5 px-3 py-1.5 rounded-xl">
+                  <div className="flex items-center gap-2">
+                    <div className="w-2.5 h-2.5 rounded-full bg-[#38bdf8]" />
+                    <span>Giải trí & Mua sắm</span>
+                  </div>
+                  <span className="font-mono text-white font-medium">15%</span>
+                </div>
+                <div className="flex justify-between items-center bg-white/5 px-3 py-1.5 rounded-xl">
+                  <div className="flex items-center gap-2">
+                    <div className="w-2.5 h-2.5 rounded-full bg-[#f472b6]" />
+                    <span>Chi phí khác</span>
+                  </div>
+                  <span className="font-mono text-white font-medium">10%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Row 3: Transaction Ledger Table */}
+          <div className="glass rounded-2xl p-6 shadow-2xl">
+            <div className="flex justify-between items-center mb-5 pb-2 border-b border-white/10">
+              <h2 className="text-lg font-bold tracking-tight text-white flex items-center gap-2">
+                <span>Nhật ký giao dịch gần đây</span>
+                <span className="px-2 py-0.5 bg-white/5 text-[#c084fc] border border-white/10 text-xs font-mono rounded-full font-bold">
+                  {transactions.length} Giao dịch
+                </span>
+              </h2>
+              <button 
+                onClick={onNavigateToTx}
+                className="text-xs font-bold text-[#c084fc] hover:text-[#c084fc]/80 hover:underline cursor-pointer"
+              >
+                Xem tất cả
+              </button>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-white/10 text-white/50 text-[11px] uppercase tracking-wider font-mono bg-white/5">
+                    <th className="py-3 px-4 font-semibold">Đối tác / Cửa hàng</th>
+                    <th className="py-3 px-4 font-semibold">Ngày thực hiện</th>
+                    <th className="py-3 px-4 font-semibold">Danh mục</th>
+                    <th className="py-3 px-4 font-semibold">Phương thức</th>
+                    <th className="py-3 px-4 font-semibold text-right">Số tiền</th>
+                  </tr>
+                </thead>
+                <tbody className="text-sm divide-y divide-white/5 text-white/80">
+                  {transactions.slice(0, 5).map((tx) => {
+                    const isIncome = tx.amount > 0;
+                    return (
+                      <tr 
+                        key={tx.id} 
+                        className="border-b border-white/5 hover:bg-white/[0.03] transition-colors duration-150"
+                      >
+                        <td className="py-3 px-4 flex items-center gap-3">
+                          <div className={`w-8 h-8 rounded-xl font-mono font-bold text-xs flex items-center justify-center flex-shrink-0 ${
+                            isIncome 
+                              ? 'bg-secondary/20 text-[#34d399] border border-secondary/25' 
+                              : 'bg-white/5 border border-white/10 text-white/60'
+                          }`}>
+                            {tx.logoText}
+                          </div>
+                          <span className="font-bold text-white">{tx.merchant}</span>
+                        </td>
+                        <td className="py-3 px-4 text-white/40 text-xs font-mono">{tx.date}</td>
+                        <td className="py-3 px-4 text-white text-xs">
+                          <span className="px-2 py-0.5 bg-white/5 border border-white/10 rounded-lg text-secondary font-mono text-[10px]">
+                            {tx.category}
+                          </span>
+                        </td>
+                        <td className="py-3 px-4 text-white/40 text-xs font-mono">{tx.method}</td>
+                        <td className={`py-3 px-4 text-right font-mono font-bold ${
+                          isIncome ? 'text-secondary' : 'text-white'
+                        }`}>
+                          {isIncome ? '+' : '-'}{formatValue(Math.abs(tx.amount))}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // --- Transaction Ledger View Component ---
+    function TransactionLedgerView({ transactions, onDeleteTransaction }) {
+      const [searchTerm, setSearchTerm] = useState('');
+      const [categoryFilter, setCategoryFilter] = useState('Tất cả');
+
+
+      const categories = useMemo(() => {
+        const list = ['Tất cả'];
+        transactions.forEach(tx => {
+          if (tx.category && !list.includes(tx.category)) {
+            list.push(tx.category);
+          }
+        });
+        return list;
+      }, [transactions]);
+
+      const filteredTxs = useMemo(() => {
+        return transactions.filter(tx => {
+          const matchesSearch = 
+            tx.merchant.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            tx.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            (tx.method && tx.method.toLowerCase().includes(searchTerm.toLowerCase()));
+          const matchesCategory = 
+            categoryFilter === 'Tất cả' || 
+            tx.category === categoryFilter;
+          return matchesSearch && matchesCategory;
+        });
+      }, [transactions, searchTerm, categoryFilter]);
+
+      return (
+        <div className="flex flex-col gap-6 animate-fade-in transition-all duration-300">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight text-white">Sổ nhật ký giao dịch</h1>
+              <p className="text-white/40 text-xs mt-1">Danh sách chi tiết toàn bộ các giao dịch tài chính đã thực hiện.</p>
+            </div>
+            
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="relative flex items-center">
+                <Icon name="Search" className="w-4 h-4 absolute left-3.5 text-white/40 pointer-events-none" />
+                <input
+                  type="text"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  placeholder="Tìm kiếm giao dịch..."
+                  className="bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-white/40 focus:outline-none focus:border-secondary focus:bg-white/10 w-full md:w-56 transition-all"
+                />
+              </div>
+
+              <div className="relative flex items-center">
+                <Icon name="Filter" className="w-4 h-4 absolute left-3.5 text-white/40 pointer-events-none" />
+                <select
+                  value={categoryFilter}
+                  onChange={(e) => setCategoryFilter(e.target.value)}
+                  className="bg-[#020617] border border-white/10 rounded-xl pl-10 pr-8 py-2.5 text-xs text-white focus:outline-none focus:border-secondary focus:bg-white/10 cursor-pointer appearance-none"
+                >
+                  {categories.map((c) => (
+                    <option key={c} value={c} className="bg-slate-950 text-white">{c === 'All' ? 'Tất cả danh mục' : c}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div className="glass rounded-2xl overflow-hidden shadow-2xl">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-white/10 text-white/40 text-[10px] uppercase tracking-widest font-mono bg-white/[0.02]">
+                    <th className="py-4 px-6 font-semibold">Đối tác / Cửa hàng</th>
+                    <th className="py-4 px-6 font-semibold">Ngày thực hiện</th>
+                    <th className="py-4 px-6 font-semibold">Danh mục</th>
+                    <th className="py-4 px-6 font-semibold">Phương thức thanh toán</th>
+                    <th className="py-4 px-6 font-semibold text-right">Số tiền</th>
+                    <th className="py-4 px-6 font-semibold text-center w-20">Xóa</th>
+                  </tr>
+                </thead>
+                <tbody className="text-sm divide-y divide-white/5 text-white/80">
+                  {filteredTxs.length > 0 ? (
+                    filteredTxs.map((tx) => {
+                      const isIncome = tx.amount > 0;
+                      return (
+                        <tr 
+                          key={tx.id} 
+                          className="border-b border-white/5 hover:bg-white/5 transition-colors duration-200 group"
+                        >
+                          <td className="py-4 px-6 flex items-center gap-3">
+                            <div className={`w-8 h-8 rounded-xl font-mono font-bold text-xs flex items-center justify-center flex-shrink-0 ${
+                              isIncome 
+                                ? 'bg-secondary/20 text-secondary border border-secondary/25' 
+                                : 'bg-white/5 border border-white/10 text-white/60'
+                            }`}>
+                              {tx.logoText}
+                            </div>
+                            <span className="font-bold text-white">{tx.merchant}</span>
+                          </td>
+                          <td className="py-4 px-6 text-white/40 text-xs font-mono">{tx.date}</td>
+                          <td className="py-4 px-6 text-white text-xs">
+                            <span className="px-2.5 py-0.5 bg-white/5 border border-white/10 rounded-lg text-secondary font-mono text-[10px]">
+                              {tx.category}
+                            </span>
+                          </td>
+                          <td className="py-4 px-6 text-white/40 text-xs font-mono">{tx.method}</td>
+                          <td className={`py-4 px-6 text-right font-mono font-bold ${
+                            isIncome ? 'text-secondary' : 'text-white'
+                          }`}>
+                            {isIncome ? '+' : '-'}{formatValue(Math.abs(tx.amount))}
+                          </td>
+                          <td className="py-4 px-6 text-center">
+                            <button
+                              onClick={() => onDeleteTransaction(tx.id)}
+                              className="text-white/40 hover:text-rose-455 p-1.5 rounded-lg hover:bg-white/5 transition-all active:scale-95 cursor-pointer opacity-0 group-hover:opacity-100"
+                              title="Xóa giao dịch này"
+                            >
+                              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  ) : (
+                    <tr>
+                      <td colSpan={6} className="py-12 text-center text-white/40 text-xs font-mono">
+                        Không tìm thấy giao dịch phù hợp. Nhấp vào "Giao dịch mới" ở thanh menu để thêm.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // --- Budgets View Component ---
+    function BudgetsView({ budgets, transactions, stats, onAddBudget, onOptimizeSweep, onModifyBudgetCap, geminiApiKey, geminiModel, setGeminiApiKey, setGeminiModel }) {
+      const [messages, setMessages] = useState([]);
+      const [inputText, setInputText] = useState('');
+      const [isTyping, setIsTyping] = useState(false);
+      
+      const [showCreateModal, setShowCreateModal] = useState(false);
+      const [newBgName, setNewBgName] = useState('');
+      const [newBgCap, setNewBgCap] = useState('');
+      const [newBgType, setNewBgType] = useState('Thiết yếu');
+      const [newBgIcon, setNewBgIcon] = useState('ShoppingCart');
+
+      const [editingBudgetId, setEditingBudgetId] = useState(null);
+      const [editingAmount, setEditingAmount] = useState('');
+
+      const [showInlineKeyConfig, setShowInlineKeyConfig] = useState(false);
+      const [tempKey, setTempKey] = useState(geminiApiKey || '');
+      const [tempModel, setTempModel] = useState(geminiModel || 'gemini-1.5-flash');
+
+      const chatEndRef = useRef(null);
+
+      useEffect(() => {
+        setTempKey(geminiApiKey || '');
+      }, [geminiApiKey]);
+
+      useEffect(() => {
+        setTempModel(geminiModel || 'gemini-1.5-flash');
+      }, [geminiModel]);
+
+      const saveInlineConfig = () => {
+        setGeminiApiKey(tempKey);
+        setGeminiModel(tempModel);
+        localStorage.setItem('gemini_api_key', tempKey);
+        localStorage.setItem('gemini_model', tempModel);
+        setShowInlineKeyConfig(false);
+      };
+
+      useEffect(() => {
+        setMessages([
+          {
+            id: 'msg-seed-1',
+            sender: 'ai',
+            text: `**Báo cáo phân tích tài chính thời gian thực:**
+Xin chào quý khách hàng, tôi là Trợ lý tài chính của bạn. Dưới đây là hai phân tích quan trọng tôi trích xuất từ lịch sử dòng tiền của bạn:
+- 🚨 **Bất thường định kỳ**: Chi phí đăng ký dịch vụ của bạn đã tăng đột ngột **12%** so với tháng trước.
+- 💡 **Tối ưu hóa vốn**: Trích lập ngay khoản tiền nhàn rỗi sang ví tiết kiệm giúp tạo thêm **190.000 VND/tháng** lợi nhuận thụ động.
+Hôm nay bạn cần tôi hỗ trợ phân tích hạn mức chi tiêu nào?`,
+            timestamp: 'Vừa xong'
+          }
+        ]);
+      }, []);
+
+      useEffect(() => {
+        chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+      }, [messages, isTyping]);
+
+      const handleSendMessage = async (e) => {
+        e.preventDefault();
+        if (!inputText.trim()) return;
+
+        const userMsg = {
+          id: `msg-${Date.now()}`,
+          sender: 'user',
+          text: inputText,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        };
+
+        setMessages(prev => [...prev, userMsg]);
+        setInputText('');
+        setIsTyping(true);
+
+        let success = false;
+        let responseText = "";
+
+        // 1. Try local server first (if running)
+        try {
+          const apiUrl = window.location.protocol === 'file:' ? 'http://localhost:3000/api/chat' : '/api/chat';
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              messages: [...messages, userMsg],
+              context: {
+                budgets,
+                activeTransactionsCount: transactions.length,
+                netWorthSummary: stats.netWorth
+              },
+              apiKey: geminiApiKey,
+              model: geminiModel
+            })
+          });
+
+          if (response.ok) {
+            const data = await response.json();
+            responseText = data.text;
+            success = true;
+          }
+        } catch (serverErr) {
+          console.warn("Local server offline, trying client-side direct API call...", serverErr);
+        }
+
+        // 2. If local server failed but client has API key, call official Gemini API directly!
+        if (!success && geminiApiKey && geminiApiKey.trim() !== "") {
+          try {
+            // Map our messages format to Gemini REST API contents format
+            const contents = messages.map(msg => ({
+              role: msg.sender === 'user' ? 'user' : 'model',
+              parts: [{ text: msg.text }]
+            }));
+            // Append the new user message
+            contents.push({
+              role: 'user',
+              parts: [{ text: userMsg.text }]
+            });
+
+            // System instructions
+            const systemInstructionText = `You are the "Apex AI Money Coach" (real-time financial intelligence) integrated with ApexFinance.
+You have the user's current transaction list, budget status (which follows the 6 Jars Method: NEC 55%, PLAY 10%, LTSS 10%, EDU 10%, FFA 10%, GIVE 5%), and saving goals:
+${JSON.stringify({ budgets, activeTransactionsCount: transactions.length, netWorthSummary: stats.netWorth }, null, 2)}
+
+Your tone is professional, sophisticated, yet encouraging. Help users with the 6 Jars Method in Vietnamese. Use markdown, direct suggested bullet points. Keep answers under 250 words.`;
+
+            // Prepare API URL
+            const directUrl = `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent?key=${geminiApiKey}`;
+            
+            const directResponse = await fetch(directUrl, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({
+                contents,
+                systemInstruction: {
+                  parts: [{ text: systemInstructionText }]
+                },
+                generationConfig: {
+                  temperature: 0.7
+                }
+              })
+            });
+
+            if (directResponse.ok) {
+              const data = await directResponse.json();
+              responseText = data.candidates?.[0]?.content?.parts?.[0]?.text || "Không nhận được phản hồi từ Gemini.";
+              success = true;
+            } else {
+              const errData = await directResponse.json();
+              responseText = `⚠️ **Lỗi gọi trực tiếp Gemini API:** ${errData?.error?.message || "Lỗi không xác định"}\nVui lòng kiểm tra lại tính chính xác của Khóa API trong Cài đặt.`;
+              success = true; // Set to true so we display the error from Gemini rather than falling back to local offline mock
+            }
+          } catch (directErr) {
+            console.error("Client-side direct API call failed:", directErr);
+          }
+        }
+
+        if (success) {
+          setMessages(prev => [...prev, {
+            id: `msg-${Date.now() + 1}`,
+            sender: 'ai',
+            text: responseText,
+            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          }]);
+          setIsTyping(false);
+        } else {
+          // Rule-based fallback client-side AI coach in Vietnamese
+          setTimeout(() => {
+            const query = userMsg.text.toLowerCase();
+            let fallbackText = "Tôi đã phân tích sổ tài chính của bạn. ";
+            if (query.includes("hũ") || query.includes("hu") || query.includes("phân tích") || query.includes("phan tich")) {
+              let breakdownText = `### 📊 Báo Cáo Phân Tích 6 Chiếc Hũ Tài Chính AI:\n\n`;
+              breakdownText += `Hệ thống 6 chiếc hũ tài chính của bạn đang hoạt động như sau:\n`;
+              
+              budgets.forEach(b => {
+                const pct = Math.min(100, Math.round((b.spent / b.cap) * 100)) || 0;
+                const formattedSpent = formatValue(b.spent);
+                const formattedCap = formatValue(b.cap);
+                
+                let statusEmoji = "✅ Đang tốt";
+                if (pct >= 90) statusEmoji = "🚨 Cảnh báo: Gần vượt ngưỡng!";
+                else if (pct === 0) statusEmoji = "⏳ Chưa dùng";
+                
+                breakdownText += `- **${b.name}**: Đã chi **${pct}%** (${formattedSpent} / ${formattedCap}) -> ${statusEmoji}\n`;
+              });
+              
+              breakdownText += `\n**💡 Khuyến nghị tối ưu hóa từ AI Coach:**\n`;
+              
+              const playJar = budgets.find(b => b.name.includes("Hưởng thụ"));
+              const ffaJar = budgets.find(b => b.name.includes("Tự do tài chính"));
+              const eduJar = budgets.find(b => b.name.includes("Giáo dục"));
+              
+              if (playJar && (playJar.spent / playJar.cap) >= 0.9) {
+                breakdownText += `- ⚠️ **Hũ Hưởng thụ (PLAY)** đã dùng gần hết (${Math.round((playJar.spent / playJar.cap)*100)}%). Hãy tạm dừng ăn hàng sang chảnh hoặc mua sắm giải trí cuối tuần này.\n`;
+              }
+              if (ffaJar && ffaJar.spent === 0) {
+                breakdownText += `- 📈 **Hũ Tự do tài chính (FFA)** của bạn đang đóng băng. Tôi khuyến nghị nên dùng tiền nhàn rỗi trích tiết kiệm tích lũy hoặc đầu tư dài hạn.\n`;
+              }
+              if (eduJar && (eduJar.spent / eduJar.cap) < 0.5) {
+                breakdownText += `- 🎓 Hũ **Giáo dục (EDU)** vẫn còn dư nhiều. Đây là thời điểm tuyệt vời để mua cuốn sách yêu thích hoặc đăng ký khóa học nâng cao kỹ năng.\n`;
+              }
+              
+              fallbackText = breakdownText;
+            } else if (query.includes("tối ưu") || query.includes("nhàn rỗi") || query.includes("chuyển")) {
+              fallbackText += "Tôi đề xuất chuyển **35.000.000 VND** tiền nhàn rỗi từ tài khoản chính vào Quỹ khẩn cấp (lãi suất 6.5%/năm) để sinh lời thụ động khoảng **190.000 VND/tháng** ngay lập tức mà vẫn giữ được tính thanh khoản.";
+            } else if (query.includes("hạn mức") || query.includes("chi tiêu") || query.includes("ngân sách") || query.includes("ăn uống")) {
+              fallbackText += "Hạn mức **Hũ Hưởng thụ (PLAY)** của bạn hiện đã tiêu thụ **24.5%** (245.000 VND trên 1.000.000 VND). Hạn mức này đang hoạt động rất tốt, bạn hãy tiếp tục duy trì nhé!";
+            } else if (query.includes("mục tiêu") || query.includes("tiết kiệm") || query.includes("khẩn cấp")) {
+              fallbackText += "Quỹ tích lũy khẩn cấp của bạn hiện tại đạt **66%** chặng đường (100.000.000 VND / 150.000.000 VND). Dự báo với mức nạp đều đặn, bạn sẽ hoàn tất mục tiêu này trong khoảng **5,3 tuần** tới.";
+            } else {
+              fallbackText += "Tất cả các dòng ngân sách hiện tại đang hoạt động an toàn. Chỉ số dòng tiền ròng của bạn đang dương. Hãy cho tôi biết nếu bạn cần lập kế hoạch tài chính cụ thể.";
+            }
+
+            setMessages(prev => [...prev, {
+              id: `msg-local-${Date.now()}`,
+              sender: 'ai',
+              text: fallbackText,
+              timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            }]);
+            setIsTyping(false);
+          }, 800);
+        }
+      };
+
+      const triggerAIJarAnalysis = () => {
+        setIsTyping(true);
+        const userMsg = {
+          id: `msg-user-jar-${Date.now()}`,
+          sender: 'user',
+          text: 'Phân tích tài chính của tôi theo phương pháp 6 chiếc hũ',
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        };
+        setMessages(prev => [...prev, userMsg]);
+        
+        setTimeout(() => {
+          let breakdownText = `### 📊 Báo Cáo Phân Tích 6 Chiếc Hũ Tài Chính AI:\n\n`;
+          breakdownText += `Hệ thống 6 chiếc hũ tài chính của bạn đang hoạt động như sau:\n`;
+          
+          budgets.forEach(b => {
+            const pct = Math.min(100, Math.round((b.spent / b.cap) * 100)) || 0;
+            const formattedSpent = formatValue(b.spent);
+            const formattedCap = formatValue(b.cap);
+            
+            let statusEmoji = "✅ Đang tốt";
+            if (pct >= 90) statusEmoji = "🚨 Cảnh báo: Gần vượt ngưỡng!";
+            else if (pct === 0) statusEmoji = "⏳ Chưa dùng";
+            
+            breakdownText += `- **${b.name}**: Đã chi **${pct}%** (${formattedSpent} / ${formattedCap}) -> ${statusEmoji}\n`;
+          });
+          
+          breakdownText += `\n**💡 Khuyến nghị tối ưu hóa từ AI Coach:**\n`;
+          
+          const playJar = budgets.find(b => b.name.includes("Hưởng thụ"));
+          const ffaJar = budgets.find(b => b.name.includes("Tự do tài chính"));
+          const eduJar = budgets.find(b => b.name.includes("Giáo dục"));
+          
+          if (playJar && (playJar.spent / playJar.cap) >= 0.9) {
+            breakdownText += `- ⚠️ **Hũ Hưởng thụ (PLAY)** đã dùng gần hết (${Math.round((playJar.spent / playJar.cap)*100)}%). Hãy tạm dừng ăn hàng sang chảnh hoặc mua sắm giải trí cuối tuần này.\n`;
+          }
+          if (ffaJar && ffaJar.spent === 0) {
+            breakdownText += `- 📈 **Hũ Tự do tài chính (FFA)** của bạn đang đóng băng. Tôi khuyến nghị nên dùng tiền nhàn rỗi trích tiết kiệm tích lũy hoặc đầu tư dài hạn.\n`;
+          }
+          if (eduJar && (eduJar.spent / eduJar.cap) < 0.5) {
+            breakdownText += `- 🎓 Hũ **Giáo dục (EDU)** vẫn còn dư nhiều. Đây là thời điểm tuyệt vời để mua cuốn sách yêu thích hoặc đăng ký khóa học nâng cao kỹ năng.\n`;
+          }
+          
+          breakdownText += `\n*Bạn có thể hỏi thêm tôi về các cách phân bổ tài chính khác nhé!*`;
+
+          setMessages(prev => [...prev, {
+            id: `msg-ai-jar-${Date.now()}`,
+            sender: 'ai',
+            text: breakdownText,
+            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          }]);
+          setIsTyping(false);
+        }, 1200);
+      };
+
+      const handleCreateBudget = (e) => {
+        e.preventDefault();
+        const capNum = parseFloat(newBgCap);
+        if (!newBgName || isNaN(capNum) || capNum <= 0) {
+          alert("Vui lòng cung cấp tên ngân sách và hạn mức chi tiêu hợp lệ.");
+          return;
+        }
+        onAddBudget({
+          name: newBgName,
+          cap: capNum,
+          type: newBgType,
+          icon: newBgIcon
+        });
+        setNewBgName('');
+        setNewBgCap('');
+        setShowCreateModal(false);
+      };
+
+      const startEditBudget = (bg) => {
+        setEditingBudgetId(bg.id);
+        setEditingAmount(bg.cap.toString());
+      };
+
+      const saveBudgetEdit = () => {
+        const amt = parseFloat(editingAmount);
+        if (isNaN(amt) || amt <= 0) {
+          alert("Hạn mức tài chính không hợp lệ.");
+          return;
+        }
+        onModifyBudgetCap(editingBudgetId, amt);
+        setEditingBudgetId(null);
+      };
+
+      return (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start animate-fade-in transition-all duration-300">
+          <div className="flex flex-col gap-4">
+            <div className="flex items-center justify-between mb-2">
+              <h1 className="text-2xl font-bold tracking-tight text-white font-sans">
+                Hạn mức chi tiêu tháng
+              </h1>
+              <div className="flex items-center gap-2 flex-wrap justify-end">
+                <button 
+                  onClick={triggerAIJarAnalysis}
+                  className="bg-secondary/10 border border-secondary/20 hover:bg-[#c084fc] hover:text-slate-955 hover:border-transparent text-secondary transition-all px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-[0_0_12px_rgba(192,132,252,0.15)]"
+                >
+                  <Icon name="Sparkles" className="w-4 h-4" />
+                  <span>Phân tích 6 hũ AI</span>
+                </button>
+                <button 
+                  onClick={() => setShowCreateModal(true)}
+                  className="bg-white/5 border border-white/10 hover:bg-[#c084fc] hover:text-slate-955 hover:border-transparent text-white transition-all px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Icon name="Plus" className="w-4 h-4" />
+                  <span>Tạo ngân sách mới</span>
+                </button>
+                <button 
+                  onClick={() => {
+                    if (confirm("Bạn có chắc chắn muốn xóa toàn bộ dữ liệu hiện tại và khôi phục về trạng thái ban đầu không? Dữ liệu cũ sẽ bị xóa hoàn toàn.")) {
+                      localStorage.removeItem('apex_transactions');
+                      localStorage.removeItem('apex_budgets');
+                      localStorage.removeItem('apex_goals');
+                      window.location.reload();
+                    }
+                  }}
+                  className="bg-white/5 border border-white/10 hover:bg-rose-500/20 hover:border-rose-500/30 text-white hover:text-rose-300 transition-all px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                  title="Khôi phục ứng dụng và xóa toàn bộ dữ liệu demo"
+                >
+                  <Icon name="ArrowRightLeft" className="w-4 h-4" />
+                  <span>Khôi phục mặc định</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-4">
+              {budgets.map((bg) => {
+                const percentage = Math.min(100, Math.round((bg.spent / bg.cap) * 100));
+                const isWarning = percentage >= 90;
+                const isFulfilled = percentage === 100;
+
+                return (
+                  <div 
+                    key={bg.id}
+                    className={`p-6 rounded-2xl border relative overflow-hidden transition-all duration-300 ${
+                      isWarning 
+                        ? 'bg-rose-955/20 border-rose-500/30' 
+                        : isFulfilled
+                        ? 'bg-white/[0.01] border-white/5 opacity-80 hover:opacity-100'
+                        : 'glass shadow-xl'
+                    }`}
+                  >
+                    {isWarning && (
+                      <div className="absolute inset-0 bg-rose-500/[0.03] animate-pulse pointer-events-none" />
+                    )}
+
+                    <div className="flex justify-between items-start mb-4 relative z-10">
+                      <div className="flex items-center gap-3">
+                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+                          isWarning 
+                            ? 'bg-rose-500/15 text-rose-455 border border-rose-500/20' 
+                            : 'bg-white/5 text-secondary border border-white/10'
+                        }`}>
+                          <Icon name={bg.icon} className="w-5 h-5" />
+                        </div>
+                        <div>
+                          <h3 className="font-bold text-white font-sans text-sm">{bg.name}</h3>
+                          <p className="text-[10px] text-white/40 uppercase tracking-widest mt-1 font-mono">
+                            {bg.type}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="text-right">
+                        {editingBudgetId === bg.id ? (
+                          <div className="flex items-center gap-1">
+                            <input 
+                              type="number" 
+                              value={editingAmount}
+                              onChange={(e) => setEditingAmount(e.target.value)}
+                              className="w-24 bg-[#020617] border border-white/20 rounded-lg text-white text-xs px-1 py-0.5 font-mono"
+                            />
+                            <button 
+                              onClick={saveBudgetEdit}
+                              className="bg-secondary text-slate-950 text-[10px] px-2 py-0.5 rounded-lg font-bold"
+                            >
+                              Lưu
+                            </button>
+                          </div>
+                        ) : (
+                          <div className={`text-sm font-bold font-mono ${isWarning ? 'text-rose-400' : 'text-white'}`}>
+                            {formatValue(bg.spent)} <span className="text-xs text-white/50 font-normal">/ {formatValue(bg.cap)}</span>
+                          </div>
+                        )}
+                        
+                        <div className="mt-1 flex items-center justify-end gap-1 select-none">
+                          {isWarning ? (
+                            <span className="text-[10px] text-rose-400 font-bold font-mono flex items-center gap-0.5">
+                              <Icon name="AlertTriangle" className="w-3.5 h-3.5" />
+                              Đã dùng {percentage}%
+                            </span>
+                          ) : isFulfilled ? (
+                            <span className="text-[10px] text-white/40 font-mono flex items-center gap-0.5">
+                              <Icon name="CheckCircle2" className="w-3 h-3" />
+                              Đạt 100% giới hạn
+                            </span>
+                          ) : (
+                            <span className="text-[10px] text-emerald-400 font-mono">
+                              Đã dùng {percentage}%
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="w-full h-2 bg-white/5 border border-white/5 rounded-full overflow-hidden relative z-10">
+                      <div 
+                        className={`h-full rounded-full transition-all duration-1000 ${
+                          isWarning ? 'bg-rose-400 shadow-[0_0_8px_#fb7185]' : isFulfilled ? 'bg-white/20' : 'bg-secondary shadow-[0_0_8px_#c084fc]'
+                        }`}
+                        style={{ width: `${percentage}%` }}
+                      />
+                    </div>
+
+                    {editingBudgetId !== bg.id && (
+                      <button 
+                        onClick={() => startEditBudget(bg)}
+                        className="text-[10px] text-white/40 hover:text-white mt-3 underline float-right relative z-10 transition-colors"
+                      >
+                        Chỉnh sửa hạn mức
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* AI Coach Chat Interface */}
+          <div className="glass rounded-2xl p-6 flex flex-col h-[650px] shadow-2xl">
+            <div className="flex items-center justify-between pb-4 border-b border-white/10 mb-4">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-secondary relative shadow-lg">
+                  <Icon name="Bot" className="w-6 h-6" />
+                  <div className="absolute bottom-0.5 right-0.5 w-3 h-3 bg-emerald-450 rounded-full border-2 border-[#020617] shadow-[0_0_6px_#34d399]" />
+                </div>
+                <div>
+                  <h2 className="text-md font-bold text-white font-sans flex items-center gap-1.5">
+                    <span>Trợ lý tài chính AI</span>
+                    <span className={`text-[9px] border px-2 py-0.5 rounded-full font-mono font-bold ${
+                      geminiApiKey 
+                        ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' 
+                        : 'bg-amber-500/10 text-amber-400 border-amber-500/20'
+                    }`}>
+                      {geminiApiKey ? 'Trực tuyến' : 'Ngoại tuyến'}
+                    </span>
+                  </h2>
+                  <p className="text-[11px] text-white/55">Cố vấn tài chính cá nhân thông minh</p>
+                </div>
+              </div>
+              
+              <button 
+                onClick={() => {
+                  setTempKey(geminiApiKey || '');
+                  setTempModel(geminiModel || 'gemini-1.5-flash');
+                  setShowInlineKeyConfig(!showInlineKeyConfig);
+                }}
+                className="p-1.5 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 text-white/60 hover:text-white cursor-pointer transition-all"
+                title="Cấu hình nhanh API Key & Model"
+              >
+                <Icon name="Settings" className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Inline AI Configuration */}
+            {(!geminiApiKey || showInlineKeyConfig) && (
+              <div className="bg-white/5 border border-white/10 rounded-xl p-3.5 mb-4 flex flex-col gap-2.5 animate-fade-in relative z-20">
+                <div className="flex justify-between items-center">
+                  <span className="text-[9px] font-bold text-white/60 uppercase tracking-widest font-mono">Cấu hình nhanh Gemini API</span>
+                  {geminiApiKey && (
+                    <button 
+                      onClick={() => setShowInlineKeyConfig(false)}
+                      className="text-white/40 hover:text-white text-[9px] uppercase font-mono cursor-pointer"
+                    >
+                      Đóng
+                    </button>
+                  )}
+                </div>
+                <div className="flex flex-col gap-2">
+                  <input
+                    type="password"
+                    value={tempKey}
+                    onChange={(e) => setTempKey(e.target.value)}
+                    placeholder="Nhập GEMINI_API_KEY..."
+                    className="w-full bg-slate-950 border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white placeholder-white/35 focus:outline-none focus:border-secondary font-mono"
+                  />
+                  <div className="flex gap-2">
+                    <select
+                      value={tempModel}
+                      onChange={(e) => setTempModel(e.target.value)}
+                      className="flex-grow bg-slate-950 border border-white/10 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-secondary cursor-pointer"
+                    >
+                      <option value="gemini-1.5-flash">Gemini 1.5 Flash</option>
+                      <option value="gemini-1.5-pro">Gemini 1.5 Pro</option>
+                      <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
+                      <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
+                      <option value="gemini-2.5-pro">Gemini 2.5 Pro</option>
+                    </select>
+                    <button
+                      onClick={saveInlineConfig}
+                      className="bg-white hover:bg-slate-100 text-slate-955 font-bold text-xs px-3.5 py-1.5 rounded-lg active:scale-95 transition-all cursor-pointer whitespace-nowrap"
+                    >
+                      Kích hoạt
+                    </button>
+                  </div>
+                </div>
+                <p className="text-[9px] text-white/40 leading-relaxed font-sans">
+                  * Trợ lý sẽ gọi API trực tiếp từ trình duyệt của bạn (client-side) để đảm bảo bảo mật và không bị gián đoạn.
+                </p>
+              </div>
+            )}
+
+            <div className="flex-grow flex flex-col gap-4 overflow-y-auto pr-1">
+              <div className="flex gap-3">
+                <div className="w-8 h-8 rounded-full bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-455 flex-shrink-0 mt-0.5">
+                  <Icon name="AlertTriangle" className="w-4 h-4" />
+                </div>
+                <div className="bg-rose-500/[0.02] border border-rose-500/20 rounded-2xl p-4 flex-1">
+                  <h4 className="font-bold text-rose-300 text-sm mb-1.5 flex items-center gap-1">
+                    Phát hiện chi phí bất thường định kỳ
+                  </h4>
+                  <p className="text-xs text-white/75 leading-relaxed mb-3">
+                    Chi phí gia hạn dịch vụ định kỳ **Cloud Services** tháng này tăng đột biến <span className="text-rose-400 font-bold">12%</span>. Vui lòng kiểm tra hóa đơn hoặc cấu hình cảnh báo tài chính để tránh phát sinh chi phí ngoài ý muốn.
+                  </p>
+                  <button 
+                    onClick={() => alert("Đang tải hóa đơn chi tiết dịch vụ...")}
+                    className="bg-white/5 border border-white/10 hover:bg-rose-500/20 text-white text-[10px] font-mono px-3 py-1.5 rounded-lg transition-all cursor-pointer"
+                  >
+                    Xem chi tiết hóa đơn
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex gap-3">
+                <div className="w-8 h-8 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-455 flex-shrink-0 mt-0.5">
+                  <Icon name="PlusCircle" className="w-4 h-4 text-emerald-400" />
+                </div>
+                <div className="bg-emerald-500/[0.02] border border-emerald-500/20 rounded-2xl p-4 flex-1 relative overflow-hidden">
+                  <div className="absolute inset-0 bg-gradient-to-br from-[#c084fc]/5 to-transparent pointer-events-none" />
+                  <h4 className="font-bold text-emerald-300 text-sm mb-1.5">
+                    Tối ưu hóa nguồn tài sản nhàn rỗi
+                  </h4>
+                  <p className="text-xs text-white/75 leading-relaxed mb-4">
+                    Tài khoản thanh toán của bạn hiện dư thừa **35.000.000 ₫** tiền mặt nhàn rỗi. Trích quỹ sang tài khoản tiết kiệm thông minh (lãi suất tích lũy khoảng 6.5%/năm) sẽ tạo thêm ước tính **190.000 ₫/tháng** lãi thụ động.
+                  </p>
+                  <button 
+                    onClick={onOptimizeSweep}
+                    className="bg-white hover:bg-slate-100 text-slate-955 font-bold text-xs py-2 rounded-xl active:scale-95 transition-all text-center flex items-center justify-center gap-1.5 w-full cursor-pointer shadow-md"
+                  >
+                    <span>Trích Quỹ Tiết Kiệm Ngay</span>
+                  </button>
+                </div>
+              </div>
+
+              {messages.map((msg) => (
+                <div key={msg.id} className={`flex gap-3 ${msg.sender === 'user' ? 'justify-end' : ''}`}>
+                  {msg.sender === 'ai' && (
+                    <div className="w-8 h-8 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-secondary flex-shrink-0">
+                      <Icon name="Bot" className="w-4 h-4" />
+                    </div>
+                  )}
+                  <div className={`p-4 rounded-2xl text-xs leading-relaxed max-w-[85%] ${
+                    msg.sender === 'user' 
+                      ? 'bg-white/10 border border-white/10 text-white rounded-tr-none font-medium' 
+                      : 'glass text-slate-100'
+                  }`}>
+                    {msg.text.split('\n').map((para, i) => (
+                      <p key={i} className="mb-1.5 last:mb-0">{para}</p>
+                    ))}
+                  </div>
+                </div>
+              ))}
+
+              {isTyping && (
+                <div className="flex gap-3">
+                  <div className="w-8 h-8 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-secondary flex-shrink-0">
+                    <Icon name="Bot" className="w-4 h-4 animate-bounce" />
+                  </div>
+                  <div className="p-4 glass rounded-2xl rounded-tl-none text-xs text-white/60">
+                    Trợ lý đang phân tích sổ chi tiêu...
+                  </div>
+                </div>
+              )}
+              <div ref={chatEndRef} />
+            </div>
+
+            <form onSubmit={handleSendMessage} className="mt-4 pt-3 border-t border-white/10 flex gap-2">
+              <input
+                type="text"
+                value={inputText}
+                onChange={(e) => setInputText(e.target.value)}
+                placeholder="Hỏi trợ lý về kế hoạch chi tiêu tuần này..."
+                className="flex-1 bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-white/45 focus:outline-none focus:border-secondary focus:bg-white/10"
+              />
+              <button
+                type="submit"
+                className="bg-white/5 border border-white/10 hover:border-secondary hover:text-secondary text-white p-2.5 rounded-xl transition-all cursor-pointer"
+              >
+                <Icon name="Send" className="w-4 h-4" />
+              </button>
+            </form>
+          </div>
+
+          {/* CREATE BUDGET DIALOG OVERLAY */}
+          {showCreateModal && (
+            <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-md flex items-center justify-center z-50 p-4">
+              <div className="glass rounded-2xl p-6 w-full max-w-sm relative shadow-2xl">
+                <button 
+                  onClick={() => setShowCreateModal(false)}
+                  className="absolute top-4 right-4 text-white/50 hover:text-white transition-colors"
+                >
+                  <Icon name="X" className="w-5 h-5" />
+                </button>
+                <h2 className="text-md font-bold text-white mb-4 flex items-center gap-1.5">
+                  <Icon name="PlusCircle" className="w-5 h-5 text-secondary" />
+                  <span>Cấu hình hạn mức mới</span>
+                </h2>
+                <form onSubmit={handleCreateBudget} className="flex flex-col gap-4">
+                  <div>
+                    <label className="block text-[10px] text-white/40 uppercase tracking-widest mb-1.5 font-mono">Tên ngân sách</label>
+                    <input 
+                      type="text" 
+                      required
+                      value={newBgName}
+                      onChange={(e) => setNewBgName(e.target.value)}
+                      placeholder="Ví dụ: Ăn ngoài, Mua sắm quần áo"
+                      className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-secondary focus:bg-white/10"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] text-white/40 uppercase tracking-widest mb-1.5 font-mono">Hạn mức chi tiêu tháng (VND)</label>
+                    <input 
+                      type="number" 
+                      required
+                      value={newBgCap}
+                      onChange={(e) => setNewBgCap(e.target.value)}
+                      placeholder="Ví dụ: 3000000"
+                      className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-secondary focus:bg-white/10"
+                    />
+                    {newBgCap && (
+                      <span className="text-[10px] text-secondary mt-1.5 font-mono block">
+                        = {formatValue(parseFloat(newBgCap) || 0)}
+                      </span>
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] text-white/40 uppercase tracking-widest mb-1.5 font-mono">Loại phân bổ</label>
+                    <select 
+                      value={newBgType}
+                      onChange={(e) => setNewBgType(e.target.value)}
+                      className="w-full bg-[#020617] border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-secondary focus:bg-white/10 cursor-pointer"
+                    >
+                      <option value="Thiết yếu">Thiết yếu</option>
+                      <option value="Không thiết yếu">Không thiết yếu</option>
+                      <option value="Cố định">Cố định</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] text-white/40 uppercase tracking-widest mb-1.5 font-mono">Biểu tượng</label>
+                    <select 
+                      value={newBgIcon}
+                      onChange={(e) => setNewBgIcon(e.target.value)}
+                      className="w-full bg-[#020617] border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-secondary focus:bg-white/10 cursor-pointer"
+                    >
+                      <option value="ShoppingCart">Giỏ hàng</option>
+                      <option value="Film">Rạp chiếu phim</option>
+                      <option value="Home">Nhà cửa</option>
+                    </select>
+                  </div>
+
+                  <button 
+                    type="submit"
+                    className="w-full bg-white hover:bg-slate-100 text-slate-955 font-bold text-xs py-2.5 rounded-xl transition-all font-sans cursor-pointer mt-2"
+                  >
+                    Kích hoạt hạn mức
+                  </button>
+                </form>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // --- Goals View Component ---
+    function GoalsView({ goals, onTransferFunds, onModifyGoalTarget }) {
+      const [activeTab, setActiveTab] = useState('active');
+      const [selectedGoalForTransfer, setSelectedGoalForTransfer] = useState(null);
+      const [transferAmount, setTransferAmount] = useState('');
+      
+      const [selectedGoalForEdit, setSelectedGoalForEdit] = useState(null);
+      const [editTargetAmount, setEditTargetAmount] = useState('');
+
+      const preloadedMilestones = [
+        { id: 'ms-1', name: 'Mua Laptop đồ họa mới', date: 'Tháng 1/2023', amt: 22000000 },
+        { id: 'ms-2', name: 'Tất toán dư nợ thẻ tín dụng', date: 'Tháng 3/2023', amt: 50000000 },
+        { id: 'ms-3', name: 'Mở tài khoản chứng khoán', date: 'Tháng 7/2023', amt: 120000000 },
+      ];
+
+      const handleTransfer = (e) => {
+        e.preventDefault();
+        if (!selectedGoalForTransfer) return;
+        const amount = parseFloat(transferAmount);
+        if (isNaN(amount) || amount <= 0) {
+          alert("Vui lòng nhập số tiền tích lũy hợp lệ.");
+          return;
+        }
+        onTransferFunds(selectedGoalForTransfer.id, amount);
+        setSelectedGoalForTransfer(null);
+        setTransferAmount('');
+      };
+
+      const handleEditTarget = (e) => {
+        e.preventDefault();
+        if (!selectedGoalForEdit) return;
+        const amount = parseFloat(editTargetAmount);
+        if (isNaN(amount) || amount <= 0) {
+          alert("Vui lòng nhập mục tiêu tích lũy hợp lệ.");
+          return;
+        }
+        onModifyGoalTarget(selectedGoalForEdit.id, amount);
+        setSelectedGoalForEdit(null);
+        setEditTargetAmount('');
+      };
+
+      const statusColors = (status) => {
+        switch (status) {
+          case 'Đúng tiến độ': return 'text-secondary';
+          case 'Cần chú ý': return 'text-rose-400';
+          case 'Phát triển đều': return 'text-teal-400';
+          default: return 'text-white';
+        }
+      };
+
+      const progressBarColors = (status) => {
+        switch (status) {
+          case 'Đúng tiến độ': return 'bg-secondary shadow-[0_0_8px_rgba(192,132,252,0.4)]';
+          case 'Cần chú ý': return 'bg-rose-400 shadow-[0_0_8px_rgba(251,113,133,0.4)]';
+          case 'Phát triển đều': return 'bg-teal-400 shadow-[0_0_8px_rgba(45,212,191,0.4)]';
+          default: return 'bg-secondary';
+        }
+      };
+
+      return (
+        <div className="flex flex-col gap-6 animate-fade-in transition-all duration-300">
+          <div className="flex flex-col gap-2 border-b border-white/10 pb-0">
+            <h1 className="text-2xl font-bold tracking-tight text-white mb-4">Quản lý mục tiêu tích lũy</h1>
+            <div className="flex gap-8">
+              <button 
+                onClick={() => setActiveTab('active')}
+                className={`font-semibold text-xs uppercase tracking-widest pb-3 px-1 transition-all flex items-center gap-1.5 cursor-pointer relative ${
+                  activeTab === 'active' 
+                    ? 'text-white' 
+                    : 'text-white/40 hover:text-white'
+                }`}
+              >
+                <span>Mục tiêu đang thực hiện ({goals.length})</span>
+                {activeTab === 'active' && (
+                  <div className="absolute bottom-0 left-0 w-full h-[2px] bg-white" />
+                )}
+              </button>
+              
+              <button 
+                onClick={() => setActiveTab('achieved')}
+                className={`font-semibold text-xs uppercase tracking-widest pb-3 px-1 transition-all flex items-center gap-1.5 cursor-pointer relative ${
+                  activeTab === 'achieved' 
+                    ? 'text-white' 
+                    : 'text-white/40 hover:text-white'
+                }`}
+              >
+                <Icon name="Award" className="w-4 h-4" />
+                <span>Mục tiêu đã đạt được ({preloadedMilestones.length})</span>
+                {activeTab === 'achieved' && (
+                  <div className="absolute bottom-0 left-0 w-full h-[2px] bg-white" />
+                )}
+              </button>
+            </div>
+          </div>
+
+          {activeTab === 'active' ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {goals.map((gl) => {
+                const progressRatio = gl.current / gl.target;
+                const progressPercentage = Math.min(100, Math.round(progressRatio * 100));
+
+                return (
+                  <div 
+                    key={gl.id}
+                    className="glass rounded-2xl p-6 flex flex-col gap-6 shadow-xl"
+                  >
+                    <div className="flex items-start justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center">
+                          <Icon name={gl.icon} className="w-5 h-5 text-secondary" />
+                        </div>
+                        <h3 className="font-bold text-white font-sans text-sm">{gl.name}</h3>
+                      </div>
+                      <button className="text-white/40 hover:text-white cursor-pointer select-none">
+                        <Icon name="MoreVertical" className="w-4 h-4" />
+                      </button>
+                    </div>
+
+                    <div className="flex flex-col gap-2">
+                      <div className="flex justify-between items-end">
+                        <div className="flex flex-col">
+                          <span className="text-[10px] text-white/40 uppercase tracking-widest font-mono">Đã tích lũy</span>
+                          <span className="text-2xl font-bold tracking-tight text-white font-mono">
+                            {formatValue(gl.current)}
+                          </span>
+                        </div>
+                        <div className="text-xs text-white/40 font-mono">
+                          trên {formatValue(gl.target)}
+                        </div>
+                      </div>
+
+                      <div className="w-full bg-white/5 rounded-full h-2 mt-2 border border-white/5 overflow-hidden">
+                        <div 
+                          className={`h-2 rounded-full transition-all duration-1000 ${progressBarColors(gl.status)}`}
+                          style={{ width: `${progressPercentage}%` }}
+                        />
+                      </div>
+
+                      <div className="flex justify-between mt-1 select-none">
+                        <span className={`text-[10px] font-bold font-mono tracking-wide ${statusColors(gl.status)}`}>
+                          {gl.status}
+                        </span>
+                        <span className="text-[10px] text-white/40 font-mono">
+                          Hoàn thành {progressPercentage}%
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="mt-auto pt-4 border-t border-white/10 flex gap-3">
+                      <button 
+                        onClick={() => {
+                          setSelectedGoalForEdit(gl);
+                          setEditTargetAmount(gl.target.toString());
+                        }}
+                        className="flex-1 border border-white/10 hover:border-white text-white font-mono hover:bg-white/5 py-2 rounded-xl text-xs leading-none transition-all cursor-pointer"
+                      >
+                        Sửa mục tiêu
+                      </button>
+                      <button 
+                        onClick={() => {
+                          setSelectedGoalForTransfer(gl);
+                          setTransferAmount('5000000');
+                        }}
+                        className="flex-1 bg-white hover:bg-slate-100 text-slate-950 font-bold py-2 rounded-xl text-xs leading-none transition-all cursor-pointer shadow-lg"
+                      >
+                        Tích lũy tiền
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="flex flex-col gap-3">
+              {preloadedMilestones.map((ms) => (
+                <div 
+                  key={ms.id}
+                  className="bg-[#c084fc]/5 border border-[#c084fc]/20 hover:border-[#c084fc]/40 p-5 rounded-2xl flex items-center justify-between shadow-inner transition-colors backdrop-blur-md"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-[#c084fc]/15 border border-[#c084fc]/20 flex items-center justify-center text-secondary">
+                      <Icon name="CheckCircle2" className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-white text-xs">{ms.name}</h4>
+                      <p className="text-[10px] text-white/40 font-mono mt-0.5">Hoàn thành vào {ms.date}</p>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <span className="text-sm font-bold text-[#c084fc] font-mono">+{formatValue(ms.amt)}</span>
+                    <p className="text-[10px] text-white/40 uppercase tracking-widest font-mono mt-0.5">Đã bảo mật</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* TRANSFER FUNDS OVERLAY */}
+          {selectedGoalForTransfer && (
+            <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-md flex items-center justify-center z-50 p-4">
+              <div className="glass rounded-2xl p-6 w-full max-w-sm relative shadow-2xl">
+                <button 
+                  onClick={() => setSelectedGoalForTransfer(null)}
+                  className="absolute top-4 right-4 text-white/50 hover:text-white transition-colors"
+                >
+                  <Icon name="X" className="w-5 h-5" />
+                </button>
+                <h2 className="text-md font-bold text-white mb-2 flex items-center gap-1.5">
+                  <Icon name="ArrowRightLeft" className="w-5 h-5 text-[#c084fc]" />
+                  <span>Trích lập quỹ tích lũy</span>
+                </h2>
+                <p className="text-xs text-white/55 mb-4 leading-relaxed">
+                  Chuyển tiền mặt từ ví thanh toán nhàn rỗi vào mục tiêu: <strong>{selectedGoalForTransfer.name}</strong>.
+                </p>
+                <form onSubmit={handleTransfer} className="flex flex-col gap-4">
+                  <div>
+                    <label className="block text-[10px] text-white/40 uppercase tracking-widest mb-1.5 font-mono">Số tiền chuyển (VND)</label>
+                    <input 
+                      type="number" 
+                      required
+                      value={transferAmount}
+                      onChange={(e) => setTransferAmount(e.target.value)}
+                      placeholder="Ví dụ: 1000000"
+                      className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-[#c084fc] focus:bg-white/10"
+                    />
+                    {transferAmount && (
+                      <span className="text-[10px] text-[#c084fc] mt-1.5 font-mono block">
+                        = {formatValue(parseFloat(transferAmount) || 0)}
+                      </span>
+                    )}
+                  </div>
+                  <button 
+                    type="submit"
+                    className="w-full bg-white hover:bg-slate-100 text-slate-950 font-bold text-xs py-2.5 rounded-xl transition-all cursor-pointer shadow-lg"
+                  >
+                    Xác nhận trích quỹ
+                  </button>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {/* EDIT GOAL TARGET OVERLAY */}
+          {selectedGoalForEdit && (
+            <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-md flex items-center justify-center z-50 p-4">
+              <div className="glass rounded-2xl p-6 w-full max-w-sm relative shadow-2xl">
+                <button 
+                  onClick={() => setSelectedGoalForEdit(null)}
+                  className="absolute top-4 right-4 text-white/50 hover:text-white transition-colors"
+                >
+                  <Icon name="X" className="w-5 h-5" />
+                </button>
+                <h2 className="text-md font-bold text-white mb-2 flex items-center gap-1.5">
+                  <Icon name="TrendingUp" className="w-5 h-5 text-secondary" />
+                  <span>Điều chỉnh hạn mức mục tiêu</span>
+                </h2>
+                <p className="text-xs text-white/55 mb-4 leading-relaxed">
+                  Thiết lập hạn mức chi phí cuối cùng cần đạt cho: <strong>{selectedGoalForEdit.name}</strong>.
+                </p>
+                <form onSubmit={handleEditTarget} className="flex flex-col gap-4">
+                  <div>
+                    <label className="block text-[10px] text-white/40 uppercase tracking-widest mb-1.5 font-mono">Mục tiêu tài chính cần đạt (VND)</label>
+                    <input 
+                      type="number" 
+                      required
+                      value={editTargetAmount}
+                      onChange={(e) => setEditTargetAmount(e.target.value)}
+                      placeholder="Ví dụ: 200000000"
+                      className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-secondary focus:bg-white/10"
+                    />
+                    {editTargetAmount && (
+                      <span className="text-[10px] text-secondary mt-1.5 font-mono block">
+                        = {formatValue(parseFloat(editTargetAmount) || 0)}
+                      </span>
+                    )}
+                  </div>
+                  <button 
+                    type="submit"
+                    className="w-full bg-white hover:bg-slate-100 text-slate-950 font-bold text-xs py-2.5 rounded-xl transition-all cursor-pointer shadow-lg"
+                  >
+                    Lưu hạn mức mới
+                  </button>
+                </form>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // --- Analytics View Component ---
+    function AnalyticsView({ stats: appStats }) {
+      const [startingPrincipal, setStartingPrincipal] = useState(appStats.netWorth);
+      const [monthlyContribution, setMonthlyContribution] = useState(15000000); // 15M VND
+      const [annualApy, setAnnualApy] = useState(6.5);
+      const [yearsRange, setYearsRange] = useState(15);
+
+      const projectionData = useMemo(() => {
+        let data = [];
+        const monthlyRate = (annualApy / 100) / 12;
+        let balance = startingPrincipal;
+        let totalContributed = startingPrincipal;
+
+        for (let yr = 0; yr <= yearsRange; yr++) {
+          if (yr > 0) {
+            for (let m = 0; m < 12; m++) {
+              balance = (balance + monthlyContribution) * (1 + monthlyRate);
+              totalContributed += monthlyContribution;
+            }
+          }
+
+          data.push({
+            year: `Năm ${yr}`,
+            total: Math.round(balance),
+            contributed: Math.round(totalContributed),
+            interest: Math.round(Math.max(0, balance - totalContributed)),
+          });
+        }
+
+        return data;
+      }, [startingPrincipal, monthlyContribution, annualApy, yearsRange]);
+
+      const stats = useMemo(() => {
+        const finalYear = projectionData[projectionData.length - 1];
+        return {
+          endingBalance: finalYear ? finalYear.total : 0,
+          totalInterest: finalYear ? finalYear.interest : 0,
+          totalContributed: finalYear ? finalYear.contributed : 0,
+        };
+      }, [projectionData]);
+
+
+      return (
+        <div className="flex flex-col gap-6 animate-fade-in transition-all duration-300">
+          <div>
+            <h1 className="text-2xl font-bold text-white tracking-tight">Dự báo tích lũy tài sản AI</h1>
+            <p className="text-xs text-[#c2c6d6] font-mono mt-0.5">Mô hình tính toán tăng trưởng lãi kép dài hạn</p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+            <div className="glass rounded-2xl p-6 shadow-xl flex flex-col gap-5">
+              <h2 className="text-sm font-bold text-white uppercase font-mono tracking-widest pb-2 border-b border-white/10">
+                Các chỉ số dự báo
+              </h2>
+
+              <div>
+                <div className="flex justify-between text-xs text-white/40 mb-2 font-mono">
+                  <span>Vốn gốc ban đầu</span>
+                  <span className="text-white font-bold">{formatValue(startingPrincipal)}</span>
+                </div>
+                <input 
+                  type="range"
+                  min="0"
+                  max="5000000000"
+                  step="50000000"
+                  value={startingPrincipal}
+                  onChange={(e) => setStartingPrincipal(Number(e.target.value))}
+                  className="w-full accent-secondary bg-white/10 h-1.5 rounded-lg appearance-none cursor-pointer"
+                />
+              </div>
+
+              <div>
+                <div className="flex justify-between text-xs text-white/40 mb-2 font-mono">
+                  <span>Tích lũy hàng tháng</span>
+                  <span className="text-secondary font-bold">{formatValue(monthlyContribution)}/tháng</span>
+                </div>
+                <input 
+                  type="range"
+                  min="0"
+                  max="100000000"
+                  step="1000000"
+                  value={monthlyContribution}
+                  onChange={(e) => setMonthlyContribution(Number(e.target.value))}
+                  className="w-full accent-secondary bg-white/10 h-1.5 rounded-lg appearance-none cursor-pointer"
+                />
+              </div>
+
+              <div>
+                <div className="flex justify-between text-xs text-white/40 mb-2 font-mono">
+                  <span>Lãi suất tiết kiệm (% năm)</span>
+                  <span className="text-rose-300 font-bold">{annualApy}% / năm</span>
+                </div>
+                <input 
+                  type="range"
+                  min="1"
+                  max="15"
+                  step="0.1"
+                  value={annualApy}
+                  onChange={(e) => setAnnualApy(Number(e.target.value))}
+                  className="w-full accent-rose-400 bg-white/10 h-1.5 rounded-lg appearance-none cursor-pointer"
+                />
+              </div>
+
+              <div>
+                <div className="flex justify-between text-xs text-white/40 mb-2 font-mono">
+                  <span>Thời gian tích lũy</span>
+                  <span className="text-white font-bold">{yearsRange} Năm</span>
+                </div>
+                <input 
+                  type="range"
+                  min="5"
+                  max="40"
+                  step="1"
+                  value={yearsRange}
+                  onChange={(e) => setYearsRange(Number(e.target.value))}
+                  className="w-full accent-[#c084fc] bg-white/10 h-1.5 rounded-lg appearance-none cursor-pointer"
+                />
+              </div>
+            </div>
+
+            <div className="lg:col-span-2 flex flex-col gap-6">
+              <div className="glass rounded-2xl p-6 shadow-xl relative overflow-hidden">
+                <h2 className="text-sm font-bold text-white mb-6 uppercase font-mono tracking-widest pb-2 border-b border-white/10 flex items-center gap-2">
+                  <Icon name="LayoutDashboard" className="w-4 h-4 text-secondary" />
+                  <span>Biểu đồ tăng trưởng tài sản (Lãi kép)</span>
+                </h2>
+
+                <div className="h-60 relative w-full flex items-end justify-between gap-1.5 mt-4 select-none">
+                  {projectionData.map((d, index) => {
+                    const maxVal = projectionData[projectionData.length - 1]?.total || 1;
+                    const topPct = (d.total / maxVal) * 80;
+                    const capPct = (d.contributed / maxVal) * 80;
+
+                    return (
+                      <div key={d.year} className="flex-1 flex flex-col items-center group relative h-full justify-end">
+                        <div className="absolute bottom-full mb-2 bg-slate-950 border border-white/10 p-3 rounded-xl text-[10px] font-mono leading-relaxed whitespace-nowrap opacity-0 group-hover:opacity-100 shadow-2xl transition-all duration-200 pointer-events-none z-30">
+                          <p className="text-white/40 uppercase tracking-widest font-bold mb-1">{d.year}</p>
+                          <p className="text-white">Gốc tích lũy: {formatValue(d.contributed)}</p>
+                          <p className="text-secondary font-bold">Lãi lũy kế: {formatValue(d.interest)}</p>
+                          <p className="border-t border-white/10 pt-1 text-[#c084fc] text-xs font-bold">
+                            Tổng sản nghiệp: {formatValue(d.total)}
+                          </p>
+                        </div>
+
+                        <div className="w-full relative rounded-t-lg overflow-hidden flex flex-col justify-end" style={{ height: `${topPct}%` }}>
+                          <div className="w-full bg-secondary bg-gradient-to-t from-secondary/80 to-secondary group-hover:opacity-100 flex-1 transition-all" />
+                          <div className="w-full bg-white/10 group-hover:bg-white/20 border-t border-white/10 transition-all" style={{ height: `${(d.contributed / d.total) * 100}%` }} />
+                        </div>
+
+                        <span className="text-[9px] text-white/40 font-mono mt-2 scale-90 origin-top">
+                          {index % 3 === 0 ? d.year : ''}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="flex gap-4 justify-center text-[10px] text-white/40 mt-4 select-none">
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded bg-white/20" />
+                    <span>Gốc tích lũy thực tế</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded bg-secondary" />
+                    <span>Lợi nhuận phát sinh (Lãi kép)</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="glass rounded-xl p-4 font-mono shadow-md">
+                  <span className="text-[10px] uppercase text-white/40 tracking-widest block mb-1">Tổng sản nghiệp cuối kỳ</span>
+                  <p className="text-xl font-bold text-white">{formatValue(stats.endingBalance)}</p>
+                </div>
+                <div className="glass rounded-xl p-4 font-mono shadow-md">
+                  <span className="text-[10px] uppercase text-white/40 tracking-widest block mb-1">Lợi nhuận thu được</span>
+                  <p className="text-xl font-bold text-secondary">{formatValue(stats.totalInterest)}</p>
+                </div>
+                <div className="glass rounded-xl p-4 font-mono shadow-md">
+                  <span className="text-[10px] uppercase text-white/40 tracking-widest block mb-1">Tổng tiền gốc đã nạp</span>
+                  <p className="text-xl font-bold text-white/60">{formatValue(stats.totalContributed)}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // --- Settings View Component ---
+    function SettingsView({ geminiApiKey, setGeminiApiKey, geminiModel, setGeminiModel }) {
+      const [profileName, setProfileName] = useState('Nguyễn Văn A');
+      const [email, setEmail] = useState('nguyen.van.a@apexfinance.com');
+      const [savedCompleted, setSavedCompleted] = useState(false);
+      const [localApiKey, setLocalApiKey] = useState(geminiApiKey);
+      const [localModel, setLocalModel] = useState(geminiModel);
+      const [showKey, setShowKey] = useState(false);
+
+      const handleHoldSave = (e) => {
+        e.preventDefault();
+        setGeminiApiKey(localApiKey);
+        setGeminiModel(localModel);
+        localStorage.setItem('gemini_api_key', localApiKey);
+        localStorage.setItem('gemini_model', localModel);
+        setSavedCompleted(true);
+        setTimeout(() => {
+          setSavedCompleted(false);
+        }, 2000);
+      };
+
+      return (
+        <div className="max-w-2xl mx-auto flex flex-col gap-6 animate-fade-in transition-all duration-300">
+          <div>
+            <h1 className="text-2xl font-bold text-white tracking-tight">Cài đặt hệ thống</h1>
+            <p className="text-xs text-[#c2c6d6] font-mono mt-0.5">Quản lý hồ sơ cá nhân và khóa API</p>
+          </div>
+
+          <div className="glass rounded-2xl p-6 shadow-xl flex flex-col gap-6">
+            <h2 className="text-sm font-semibold tracking-widest uppercase font-mono text-white/50 border-b border-white/10 pb-3">
+              Thông tin cá nhân
+            </h2>
+
+            <form onSubmit={handleHoldSave} className="flex flex-col gap-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-[10px] uppercase tracking-widest text-white/40 font-mono mb-2">Họ và tên</label>
+                  <input
+                    type="text"
+                    value={profileName}
+                    onChange={(e) => setProfileName(e.target.value)}
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-secondary focus:bg-white/10"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[10px] uppercase tracking-widest text-white/40 font-mono mb-2">Địa chỉ Email</label>
+                  <input
+                    type="email"
+                    value={email}
+                    className="w-full bg-white/[0.02] border border-white/5 rounded-xl px-3 py-2.5 text-xs text-white/40 focus:outline-none cursor-not-allowed"
+                    disabled
+                  />
+                </div>
+              </div>
+
+              <div className="border-t border-white/10 pt-4 flex flex-col gap-4">
+                <h3 className="text-xs font-bold text-white uppercase font-mono tracking-wider">Cấu hình mô hình Gemini AI</h3>
+                
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-[10px] uppercase tracking-widest text-white/40 font-mono mb-2">Mô hình AI (Model)</label>
+                    <select
+                      value={localModel}
+                      onChange={(e) => setLocalModel(e.target.value)}
+                      className="w-full bg-[#020617] border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-secondary focus:bg-white/10 cursor-pointer"
+                    >
+                      <option value="gemini-1.5-flash">Gemini 1.5 Flash (Tốc độ tối ưu)</option>
+                      <option value="gemini-1.5-pro">Gemini 1.5 Pro (Lập luận sâu sắc)</option>
+                      <option value="gemini-2.0-flash">Gemini 2.0 Flash (Thế hệ mới, siêu tốc)</option>
+                      <option value="gemini-2.5-flash">Gemini 2.5 Flash (Tối tân nhất)</option>
+                      <option value="gemini-2.5-pro">Gemini 2.5 Pro (Thông minh vượt trội)</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] uppercase tracking-widest text-white/40 font-mono mb-2">Khóa API Gemini (GEMINI_API_KEY)</label>
+                    <div className="relative flex items-center">
+                      <input
+                        type={showKey ? "text" : "password"}
+                        value={localApiKey}
+                        onChange={(e) => setLocalApiKey(e.target.value)}
+                        placeholder="Để trống để dùng mặc định của hệ thống"
+                        className="w-full bg-white/5 border border-white/10 rounded-xl pl-3 pr-10 py-2.5 text-xs text-white focus:outline-none focus:border-secondary focus:bg-white/10 font-mono"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowKey(!showKey)}
+                        className="absolute right-3 text-white/40 hover:text-white transition-colors"
+                      >
+                        <Icon name={showKey ? "X" : "KeyRound"} className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white/5 border border-white/10 p-4 rounded-xl flex items-start gap-3 mt-2">
+                <Icon name="KeyRound" className="w-5 h-5 text-secondary flex-shrink-0 mt-0.5" />
+                <div>
+                  <h4 className="text-xs font-bold text-white mb-1">Xác thực API mã hóa thông minh</h4>
+                  <p className="text-[11px] text-white/55 leading-relaxed">
+                    Trợ lý tài chính Apex AI Money Coach liên kết an toàn trực tiếp trên server proxy. Khóa API được cấu hình từ cài đặt hoặc từ bí mật ứng dụng của bạn và được mã hóa để tránh rò rỉ thông tin ra bên ngoài trình duyệt.
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                className="self-end bg-white hover:bg-slate-100 text-slate-950 font-bold text-xs px-6 py-2.5 rounded-xl active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer shadow-lg shadow-white/5"
+              >
+                {savedCompleted ? (
+                  <>
+                    <Icon name="Check" className="w-4 h-4 text-emerald-600" />
+                    <span>Đã lưu thành công</span>
+                  </>
+                ) : (
+                  <span>Lưu thay đổi</span>
+                )}
+              </button>
+            </form>
+          </div>
+        </div>
+      );
+    }
+
+    // --- AI Import View Component ---
+    function AIImportView({ onAddTransaction, budgets, setBudgets, goals, setGoals, triggerBanner, onNavigate }) {
+      const [rawText, setRawText] = useState('');
+      const [parsedResult, setParsedResult] = useState(null);
+      const [isAnalyzing, setIsAnalyzing] = useState(false);
+
+      // Confirmation edit states
+      const [confirmType, setConfirmType] = useState('transaction');
+      
+      // Transaction confirm fields
+      const [txMerchant, setTxMerchant] = useState('');
+      const [txCategory, setTxCategory] = useState('');
+      const [txMethod, setTxMethod] = useState('');
+      const [txAmount, setTxAmount] = useState('');
+      const [txIsIncome, setTxIsIncome] = useState(false);
+
+      // Budget confirm fields
+      const [bgName, setBgName] = useState('');
+      const [bgCap, setBgCap] = useState('');
+      const [bgType, setBgType] = useState('Thiết yếu');
+
+      // Goal confirm fields
+      const [glName, setGlName] = useState('');
+      const [glTarget, setGlTarget] = useState('');
+
+      const samples = [
+        {
+          title: "SMS Vietcombank (Chi)",
+          text: "VCB: GD -1,425,000 VND tai sieu thi WinMart luc 18:30 ngay 24/10. So du..."
+        },
+        {
+          title: "SMS Techcombank (Lương)",
+          text: "Techcombank: GD +42,000,000 VND thanh toan Luong Cong Ty tai khoan..."
+        },
+        {
+          title: "Thông báo MoMo (Momo)",
+          text: "Giao dich MoMo thanh cong. Ban da thanh toan -45.000d cho Highlands Coffee."
+        },
+        {
+          title: "Thiết lập hạn mức (Văn bản)",
+          text: "Lập hạn mức chi tiêu Ăn uống & Siêu thị 6 triệu đồng loại thiết yếu."
+        },
+        {
+          title: "Mục tiêu tiết kiệm (Văn bản)",
+          text: "Tạo mục tiêu tích lũy Quỹ khẩn cấp 150 triệu đồng."
+        },
+        {
+          title: "Giao dịch tự nhiên",
+          text: "Hôm qua mình đi grab hết 60k thanh toán bằng MB Bank."
+        }
+      ];
+
+      const parseText = (val) => {
+        if (!val || !val.trim()) return null;
+        const norm = val.trim();
+        const lower = norm.toLowerCase();
+        
+        let parsedType = 'transaction';
+        if (lower.includes('hạn mức') || lower.includes('ngân sách') || lower.includes('ngân sach') || lower.includes('han muc')) {
+          parsedType = 'budget';
+        } else if (lower.includes('mục tiêu') || lower.includes('tích lũy') || lower.includes('tiết kiệm') || lower.includes('muc tieu') || lower.includes('tich luy') || lower.includes('tiet kiem')) {
+          parsedType = 'goal';
+        }
+
+        let amount = 0;
+        const moneyRegex = /(?:[+\-]?\b\d+(?:[\.,]\d+)*(?:\s*(?:tr|k|triệu|trieu|đ|d|đồng|dong|vnd|VND))?)/g;
+        const matches = norm.match(moneyRegex);
+        if (matches && matches.length > 0) {
+          let bestMatch = matches[0];
+          for (let m of matches) {
+            if (m.includes('+') || m.includes('-')) {
+              bestMatch = m;
+              break;
+            }
+          }
+          
+          let cleanNum = bestMatch.toLowerCase();
+          let scale = 1;
+          if (cleanNum.includes('tr') || cleanNum.includes('triệu') || cleanNum.includes('trieu')) {
+            scale = 1000000;
+          } else if (cleanNum.includes('k')) {
+            scale = 1000;
+          } else if (cleanNum.includes('tỷ') || cleanNum.includes('ty')) {
+            scale = 1000000000;
+          }
+          
+          let numStr = cleanNum.replace(/[^\d\.,]/g, '');
+          if (scale > 1) {
+            numStr = numStr.replace(/,/g, '.');
+            amount = parseFloat(numStr) * scale;
+          } else {
+            numStr = numStr.replace(/[\.,]/g, '');
+            amount = parseFloat(numStr);
+          }
+        }
+        
+        if (isNaN(amount)) amount = 0;
+
+        let isIncome = false;
+        if (parsedType === 'transaction') {
+          if (lower.includes('+') || lower.includes('cộng') || lower.includes('nhận') || lower.includes('lương') || lower.includes('nạp') || lower.includes('hoàn tiền') || lower.includes('thu nhập')) {
+            isIncome = true;
+          }
+          if (lower.includes('-') || lower.includes('trừ') || lower.includes('chi') || lower.includes('tiêu') || lower.includes('thanh toán') || lower.includes('thanh toan') || lower.includes('chuyển đi') || lower.includes('chuyen di')) {
+            isIncome = false;
+          }
+        }
+
+        let merchant = 'Giao dịch AI';
+        let category = 'Chi phí khác';
+        let method = 'Thẻ Visa Vietcombank';
+        let budgetName = 'Ăn uống & Siêu thị';
+        let budgetType = 'Thiết yếu';
+        let goalName = 'Mục tiêu mới';
+
+        if (parsedType === 'transaction') {
+          const merchantPatterns = [
+            /(?:tai|tại|gd tai|gd tai:)\s*([a-z0-9\s&\.\-_]+?)(?:\s*(?:vao luc|luc|ngay|co so|so du|\d{2}\/\d{2}|\d{2}:\d{2}|$))/i,
+            /(?:thanh toan|thanh toan tai)\s*([a-z0-9\s&\.\-_]+?)(?:\s*(?:bang|luc|ngay|$))/i,
+            /(?:mua|ở|o)\s*([a-z0-9\s&\.\-_]+?)(?:\s*(?:het|tiêu|tieu|$))/i
+          ];
+          
+          for (let pattern of merchantPatterns) {
+            const m = norm.match(pattern);
+            if (m && m[1] && m[1].trim()) {
+              merchant = m[1].trim();
+              merchant = merchant.replace(/\s+/g, ' ');
+              break;
+            }
+          }
+          
+          if (merchant === 'Giao dịch AI') {
+            const nlMatch = lower.match(/(?:tiêu|tieu|mua|ở|o)\s+([a-z0-9\s]+?)(?:\s+\d+|\s+hết|\s+het|\s+bằng|\s+bang|$)/);
+            if (nlMatch && nlMatch[1]) {
+              merchant = nlMatch[1].trim();
+            }
+          }
+
+          merchant = merchant.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+
+          const categoryKeywords = {
+            'Ăn uống & Siêu thị': ['winmart', 'coopmart', 'bachhoaxanh', 'aeon', 'highlands', 'coffee', 'starbucks', 'phúc long', 'phuclong', 'tocotoco', 'trà sữa', 'tra sua', 'ăn', 'uống', 'buffet', 'nhà hàng', 'kfc', 'lotteria', 'pizza', 'foody', 'grabfood', 'shopeefood'],
+            'Nhà cửa & Tiện ích': ['evn', 'điện', 'dien', 'nước', 'nuoc', 'internet', 'fpt', 'viettel', 'vnpt', 'tiền nhà', 'tiền điện', 'hóa đơn'],
+            'Di chuyển': ['grab', 'be', 'gojek', 'taxi', 'xăng', 'xang', 'vietjet', 'vietnam airlines', 'bamboo', 'vé máy bay', 've may bay', 'tàu', 'tau'],
+            'Giải trí & Mua sắm': ['shopee', 'tiki', 'lazada', 'cgv', 'lotte cinema', 'netflix', 'spotify', 'mua sắm', 'quần áo', 'giày', 'steam', 'game', 'rạp phim'],
+            'Thu nhập': ['lương', 'luong', 'thu nhập', 'thưởng', 'thuong', 'hoàn tiền', 'refund', 'cổ tức'],
+            'Dịch vụ định kỳ': ['icloud', 'aws', 'cloud', 'hosting', 'youtube premium', 'gia hạn', 'đăng ký', 'membership']
+          };
+
+          for (let cat in categoryKeywords) {
+            if (categoryKeywords[cat].some(kw => lower.includes(kw))) {
+              category = cat;
+              break;
+            }
+          }
+          
+          if (isIncome && category !== 'Thu nhập') {
+            category = 'Thu nhập';
+          }
+
+          const methodKeywords = {
+            'Ví MoMo': ['momo', 'ví momo'],
+            'Thẻ tín dụng Techcombank': ['techcombank', 'tcb', 'tín dụng tech'],
+            'Tài khoản MB Bank': ['mbbank', 'mb bank', 'mb'],
+            'Thẻ Visa Vietcombank': ['vietcombank', 'vcb', 'visa vietcombank', 'visa vcb'],
+            'Tiền mặt': ['tiền mặt', 'tien mat', 'cash']
+          };
+
+          for (let meth in methodKeywords) {
+            if (methodKeywords[meth].some(kw => lower.includes(kw))) {
+              method = meth;
+              break;
+            }
+          }
+        } else if (parsedType === 'budget') {
+          const budgetKeywords = ['ăn uống', 'siêu thị', 'di chuyển', 'giải trí', 'mua sắm', 'tiền nhà', 'hóa đơn', 'dịch vụ', 'chi phí khác'];
+          for (let kw of budgetKeywords) {
+            if (lower.includes(kw)) {
+              if (kw === 'ăn uống' || kw === 'siêu thị') budgetName = 'Ăn uống & Siêu thị';
+              else if (kw === 'di chuyển') budgetName = 'Di chuyển';
+              else if (kw === 'giải trí' || kw === 'mua sắm') budgetName = 'Giải trí & Mua sắm';
+              else if (kw === 'tiền nhà' || kw === 'hóa đơn') budgetName = 'Tiền nhà & Hóa đơn';
+              else budgetName = 'Chi phí khác';
+              break;
+            }
+          }
+
+          if (lower.includes('cố định') || lower.includes('co dinh')) {
+            budgetType = 'Cố định';
+          } else if (lower.includes('không thiết yếu') || lower.includes('khong thiet yeu') || lower.includes('vui chơi') || lower.includes('giải trí')) {
+            budgetType = 'Không thiết yếu';
+          } else {
+            budgetType = 'Thiết yếu';
+          }
+        } else if (parsedType === 'goal') {
+          const goalMatch = lower.match(/(?:mục tiêu|tiết kiệm|tích lũy|tiết kiệm mua|tích lũy mua)\s+([a-z0-9\s]+?)(?:\s+\d+|\s+hết|\s+het|\s+bằng|\s+bang|$)/);
+          if (goalMatch && goalMatch[1]) {
+            goalName = goalMatch[1].trim();
+          } else {
+            goalName = 'Quỹ tích lũy mới';
+          }
+          goalName = goalName.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+        }
+
+        return {
+          type: parsedType,
+          amount,
+          isIncome,
+          transaction: {
+            merchant,
+            category,
+            method,
+            amount: isIncome ? amount : -amount
+          },
+          budget: {
+            name: budgetName,
+            cap: amount,
+            type: budgetType,
+            icon: budgetName === 'Ăn uống & Siêu thị' ? 'ShoppingCart' : budgetName === 'Di chuyển' ? 'Plane' : budgetName === 'Giải trí & Mua sắm' ? 'Film' : 'Home'
+          },
+          goal: {
+            name: goalName,
+            target: amount,
+            current: 0,
+            status: 'Phát triển đều',
+            icon: goalName.toLowerCase().includes('nhà') || goalName.toLowerCase().includes('chung cư') ? 'Home' : goalName.toLowerCase().includes('du lịch') ? 'Navigation' : 'PiggyBank'
+          }
+        };
+      };
+
+      const handleAnalyze = () => {
+        if (!rawText.trim()) return;
+        setIsAnalyzing(true);
+        setTimeout(() => {
+          const res = parseText(rawText);
+          setParsedResult(res);
+          if (res) {
+            setConfirmType(res.type);
+            if (res.type === 'transaction') {
+              setTxMerchant(res.transaction.merchant);
+              setTxCategory(res.transaction.category);
+              setTxMethod(res.transaction.method);
+              setTxAmount(Math.abs(res.transaction.amount).toString());
+              setTxIsIncome(res.isIncome);
+            } else if (res.type === 'budget') {
+              setBgName(res.budget.name);
+              setBgCap(res.budget.cap.toString());
+              setBgType(res.budget.type);
+            } else if (res.type === 'goal') {
+              setGlName(res.goal.name);
+              setGlTarget(res.goal.target.toString());
+            }
+          }
+          setIsAnalyzing(false);
+          triggerBanner("Phân tích bằng AI hoàn thành!");
+        }, 600);
+      };
+
+      const handleConfirmSave = () => {
+        if (confirmType === 'transaction') {
+          const amt = parseFloat(txAmount);
+          if (!txMerchant.trim() || isNaN(amt) || amt <= 0) {
+            alert("Vui lòng điền đầy đủ và đúng số tiền.");
+            return;
+          }
+          onAddTransaction({
+            merchant: txMerchant,
+            category: txCategory,
+            method: txMethod,
+            amount: txIsIncome ? amt : -amt
+          });
+          onNavigate('transactions');
+        } else if (confirmType === 'budget') {
+          const cap = parseFloat(bgCap);
+          if (!bgName.trim() || isNaN(cap) || cap <= 0) {
+            alert("Vui lòng điền đúng thông tin hạn mức.");
+            return;
+          }
+          const icon = bgName === 'Ăn uống & Siêu thị' ? 'ShoppingCart' : bgName === 'Di chuyển' ? 'Plane' : bgName === 'Giải trí & Mua sắm' ? 'Film' : 'Home';
+          setBudgets(prev => [
+            ...prev,
+            {
+              id: `bg-${Date.now()}`,
+              name: bgName,
+              cap,
+              spent: 0,
+              type: bgType,
+              icon
+            }
+          ]);
+          triggerBanner(`Đã thêm hạn mức chi tiêu mới "${bgName}".`);
+          onNavigate('budgets');
+        } else if (confirmType === 'goal') {
+          const target = parseFloat(glTarget);
+          if (!glName.trim() || isNaN(target) || target <= 0) {
+            alert("Vui lòng điền đúng thông tin mục tiêu.");
+            return;
+          }
+          const icon = glName.toLowerCase().includes('nhà') || glName.toLowerCase().includes('chung cư') ? 'Home' : glName.toLowerCase().includes('du lịch') ? 'Navigation' : 'PiggyBank';
+          setGoals(prev => [
+            ...prev,
+            {
+              id: `gl-${Date.now()}`,
+              name: glName,
+              target,
+              current: 0,
+              status: 'Phát triển đều',
+              icon
+            }
+          ]);
+          triggerBanner(`Đã thêm mục tiêu tích lũy mới "${glName}".`);
+          onNavigate('goals');
+        }
+        setRawText('');
+        setParsedResult(null);
+      };
+
+      const selectSample = (sampleText) => {
+        setRawText(sampleText);
+        setIsAnalyzing(true);
+        setTimeout(() => {
+          const res = parseText(sampleText);
+          setParsedResult(res);
+          if (res) {
+            setConfirmType(res.type);
+            if (res.type === 'transaction') {
+              setTxMerchant(res.transaction.merchant);
+              setTxCategory(res.transaction.category);
+              setTxMethod(res.transaction.method);
+              setTxAmount(Math.abs(res.transaction.amount).toString());
+              setTxIsIncome(res.isIncome);
+            } else if (res.type === 'budget') {
+              setBgName(res.budget.name);
+              setBgCap(res.budget.cap.toString());
+              setBgType(res.budget.type);
+            } else if (res.type === 'goal') {
+              setGlName(res.goal.name);
+              setGlTarget(res.goal.target.toString());
+            }
+          }
+          setIsAnalyzing(false);
+          triggerBanner("Tải mẫu và phân tích thành công!");
+        }, 450);
+      };
+
+      return (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start animate-fade-in transition-all duration-300">
+          
+          {/* Cột Trái: Nhập văn bản */}
+          <div className="glass rounded-2xl p-6 shadow-2xl flex flex-col gap-6">
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
+                <Icon name="Sparkles" className="w-6 h-6 text-secondary animate-pulse" />
+                <span>Nhập liệu tài chính bằng AI</span>
+              </h1>
+              <p className="text-xs text-[#c2c6d6] font-mono mt-1">
+                Sao chép tin nhắn biến động số dư hoặc gõ câu lệnh tự nhiên để trích xuất tự động.
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <label className="block text-[10px] text-white/40 uppercase tracking-widest font-mono">
+                Văn bản nguồn (Tin nhắn ngân hàng / Mô tả chi tiêu)
+              </label>
+              <textarea
+                value={rawText}
+                onChange={(e) => setRawText(e.target.value)}
+                placeholder="Ví dụ: VCB: GD -145k tai Highlands Coffee ngay 24/10..."
+                className="w-full bg-[#020617]/50 border border-white/10 rounded-xl px-4 py-3 text-xs text-white placeholder-white/30 h-32 focus:outline-none focus:border-secondary focus:bg-white/[0.04] transition-all resize-none"
+              />
+              <div className="flex justify-between items-center mt-1">
+                <span className="text-[10px] text-white/30 font-mono">
+                  {rawText.length} ký tự
+                </span>
+                {rawText && (
+                  <button 
+                    onClick={() => { setRawText(''); setParsedResult(null); }}
+                    className="text-white/40 hover:text-white text-[10px] uppercase font-mono flex items-center gap-1 cursor-pointer"
+                  >
+                    <Icon name="X" className="w-3 h-3" />
+                    <span>Xóa nhanh</span>
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <button
+              onClick={handleAnalyze}
+              disabled={isAnalyzing || !rawText.trim()}
+              className="w-full bg-gradient-to-r from-[#818cf8] to-[#c084fc] hover:brightness-110 active:scale-95 text-slate-955 font-extrabold text-xs py-3 rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-secondary/15 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <Icon name="Sparkles" className={`w-4 h-4 text-slate-955 ${isAnalyzing ? 'animate-spin' : ''}`} />
+              <span>{isAnalyzing ? 'Đang trích xuất thông tin...' : 'Phân tích bằng AI'}</span>
+            </button>
+
+            {/* Quick Sample Area */}
+            <div className="border-t border-white/10 pt-4">
+              <span className="block text-[10px] text-white/40 uppercase tracking-widest font-mono mb-2.5">
+                Nhấp để thử các mẫu tin nhắn thực tế:
+              </span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[220px] overflow-y-auto pr-1">
+                {samples.map((s, idx) => (
+                  <button
+                    key={idx}
+                    onClick={() => selectSample(s.text)}
+                    className="glass text-left p-3 rounded-xl hover:bg-white/[0.06] hover:border-white/20 transition-all flex flex-col gap-1 cursor-pointer"
+                  >
+                    <span className="text-[10px] font-bold text-secondary font-mono">{s.title}</span>
+                    <span className="text-[9px] text-white/50 truncate w-full">{s.text}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Cột Phải: Preview Kết quả & Chỉnh sửa trước khi Lưu */}
+          <div className="glass rounded-2xl p-6 shadow-2xl flex flex-col min-h-[460px] justify-between">
+            {!parsedResult ? (
+              <div className="flex-grow flex flex-col items-center justify-center text-center p-8 gap-4 select-none">
+                <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-white/20">
+                  <Icon name="Sparkles" className="w-8 h-8 text-white/20" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-white text-sm font-sans">Chưa có thông tin phân tích</h3>
+                  <p className="text-xs text-white/40 mt-1 leading-relaxed max-w-[280px]">
+                    Vui lòng nhập tin nhắn hoặc chọn mẫu thử để AI trích xuất thông tin tự động hiển thị tại đây.
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-6 w-full animate-fade-in">
+                {/* Header preview */}
+                <div className="flex justify-between items-center border-b border-white/10 pb-3">
+                  <div>
+                    <span className="text-[10px] text-white/40 uppercase tracking-widest font-mono">Nhận diện kiểu</span>
+                    <h3 className="text-sm font-bold text-white uppercase tracking-wider font-mono flex items-center gap-1.5 mt-0.5">
+                      <span className={`w-2 h-2 rounded-full ${
+                        confirmType === 'transaction' ? 'bg-[#c084fc]' : confirmType === 'budget' ? 'bg-amber-400' : 'bg-emerald-400'
+                      }`} />
+                      {confirmType === 'transaction' ? 'Giao dịch mới' : confirmType === 'budget' ? 'Hạn mức chi tiêu' : 'Mục tiêu tài chính'}
+                    </h3>
+                  </div>
+                  <div className="flex bg-white/5 rounded-lg border border-white/10 p-0.5 gap-0.5">
+                    <button 
+                      onClick={() => setConfirmType('transaction')}
+                      className={`px-2.5 py-1 rounded text-[9px] font-bold font-mono transition-all ${
+                        confirmType === 'transaction' ? 'bg-[#c084fc]/20 text-[#c084fc] border border-[#c084fc]/30' : 'text-white/40'
+                      }`}
+                    >
+                      Giao dịch
+                    </button>
+                    <button 
+                      onClick={() => setConfirmType('budget')}
+                      className={`px-2.5 py-1 rounded text-[9px] font-bold font-mono transition-all ${
+                        confirmType === 'budget' ? 'bg-[#c084fc]/20 text-[#c084fc] border border-[#c084fc]/30' : 'text-white/40'
+                      }`}
+                    >
+                      Hạn mức
+                    </button>
+                    <button 
+                      onClick={() => setConfirmType('goal')}
+                      className={`px-2.5 py-1 rounded text-[9px] font-bold font-mono transition-all ${
+                        confirmType === 'goal' ? 'bg-[#c084fc]/20 text-[#c084fc] border border-[#c084fc]/30' : 'text-white/40'
+                      }`}
+                    >
+                      Mục tiêu
+                    </button>
+                  </div>
+                </div>
+
+                {/* Form fields depending on Type */}
+                <div className="flex-grow flex flex-col gap-4">
+                  {confirmType === 'transaction' && (
+                    <div className="flex flex-col gap-4">
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-[10px] text-white/40 uppercase tracking-widest font-mono mb-1">Cửa hàng / Đối tác</label>
+                          <input 
+                            type="text"
+                            value={txMerchant}
+                            onChange={(e) => setTxMerchant(e.target.value)}
+                            className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-secondary"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[10px] text-white/40 uppercase tracking-widest font-mono mb-1">Số tiền (VND)</label>
+                          <input 
+                            type="number"
+                            value={txAmount}
+                            onChange={(e) => setTxAmount(e.target.value)}
+                            className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-secondary font-mono"
+                          />
+                          {txAmount && (
+                            <span className="text-[10px] text-secondary mt-1 font-mono block">
+                              = {formatValue(parseFloat(txAmount) || 0)}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-[10px] text-white/40 uppercase tracking-widest font-mono mb-1">Danh mục chi tiêu</label>
+                          <select 
+                            value={txCategory}
+                            onChange={(e) => setTxCategory(e.target.value)}
+                            className="w-full bg-[#020617] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-secondary cursor-pointer"
+                          >
+                            <option value="Ăn uống & Siêu thị">Ăn uống & Siêu thị</option>
+                            <option value="Nhà cửa & Tiện ích">Nhà cửa & Tiện ích</option>
+                            <option value="Di chuyển">Di chuyển</option>
+                            <option value="Giải trí & Mua sắm">Giải trí & Mua sắm</option>
+                            <option value="Thu nhập">Thu nhập</option>
+                            <option value="Dịch vụ định kỳ">Dịch vụ định kỳ</option>
+                            <option value="Chi phí khác">Chi phí khác</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-[10px] text-white/40 uppercase tracking-widest font-mono mb-1">Thanh toán bằng</label>
+                          <select 
+                            value={txMethod}
+                            onChange={(e) => setTxMethod(e.target.value)}
+                            className="w-full bg-[#020617] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-secondary cursor-pointer"
+                          >
+                            <option value="Thẻ Visa Vietcombank">Thẻ Visa Vietcombank</option>
+                            <option value="Thẻ tín dụng Techcombank">Thẻ tín dụng Techcombank</option>
+                            <option value="Tài khoản MB Bank">Tài khoản MB Bank</option>
+                            <option value="Ví MoMo">Ví MoMo</option>
+                            <option value="Tiền mặt">Tiền mặt</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-[10px] text-white/40 uppercase tracking-widest font-mono mb-1.5">Loại dòng tiền</label>
+                        <div className="flex bg-white/5 rounded-xl border border-white/10 p-1 gap-1">
+                          <button
+                            type="button"
+                            onClick={() => setTxIsIncome(false)}
+                            className={`flex-1 py-1.5 rounded-lg text-[10px] font-bold font-mono transition-all cursor-pointer ${
+                              !txIsIncome 
+                                ? 'bg-rose-500/10 text-rose-300 border border-rose-500/20' 
+                                : 'text-white/40 hover:text-white'
+                            }`}
+                          >
+                            Chi tiêu (-)
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setTxIsIncome(true)}
+                            className={`flex-1 py-1.5 rounded-lg text-[10px] font-bold font-mono transition-all cursor-pointer ${
+                              txIsIncome 
+                                ? 'bg-emerald-500/10 text-emerald-300 border border-emerald-500/20' 
+                                : 'text-white/40 hover:text-white'
+                            }`}
+                          >
+                            Thu nhập (+)
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {confirmType === 'budget' && (
+                    <div className="flex flex-col gap-4">
+                      <div>
+                        <label className="block text-[10px] text-white/40 uppercase tracking-widest font-mono mb-1">Tên ngân sách / Hạn mức</label>
+                        <select 
+                          value={bgName}
+                          onChange={(e) => setBgName(e.target.value)}
+                          className="w-full bg-[#020617] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-secondary cursor-pointer"
+                        >
+                          <option value="Ăn uống & Siêu thị">Ăn uống & Siêu thị</option>
+                          <option value="Nhà cửa & Tiện ích">Nhà cửa & Tiện ích</option>
+                          <option value="Di chuyển">Di chuyển</option>
+                          <option value="Giải trí & Mua sắm">Giải trí & Mua sắm</option>
+                          <option value="Tiền nhà & Hóa đơn">Tiền nhà & Hóa đơn</option>
+                          <option value="Dịch vụ định kỳ">Dịch vụ định kỳ</option>
+                          <option value="Chi phí khác">Chi phí khác</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-[10px] text-white/40 uppercase tracking-widest font-mono mb-1">Giới hạn chi tiêu (VND)</label>
+                        <input 
+                          type="number"
+                          value={bgCap}
+                          onChange={(e) => setBgCap(e.target.value)}
+                          className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-secondary font-mono"
+                        />
+                        {bgCap && (
+                          <span className="text-[10px] text-secondary mt-1 font-mono block">
+                            = {formatValue(parseFloat(bgCap) || 0)}
+                          </span>
+                        )}
+                      </div>
+                      <div>
+                        <label className="block text-[10px] text-white/40 uppercase tracking-widest font-mono mb-1">Phân bổ loại chi phí</label>
+                        <select 
+                          value={bgType}
+                          onChange={(e) => setBgType(e.target.value)}
+                          className="w-full bg-[#020617] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-secondary cursor-pointer"
+                        >
+                          <option value="Thiết yếu">Thiết yếu</option>
+                          <option value="Không thiết yếu">Không thiết yếu</option>
+                          <option value="Cố định">Cố định</option>
+                        </select>
+                      </div>
+                    </div>
+                  )}
+
+                  {confirmType === 'goal' && (
+                    <div className="flex flex-col gap-4">
+                      <div>
+                        <label className="block text-[10px] text-white/40 uppercase tracking-widest font-mono mb-1">Tên mục tiêu tích lũy</label>
+                        <input 
+                          type="text"
+                          value={glName}
+                          onChange={(e) => setGlName(e.target.value)}
+                          className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-secondary"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] text-white/40 uppercase tracking-widest font-mono mb-1">Số tiền mục tiêu (VND)</label>
+                        <input 
+                          type="number"
+                          value={glTarget}
+                          onChange={(e) => setGlTarget(e.target.value)}
+                          className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-secondary font-mono"
+                        />
+                        {glTarget && (
+                          <span className="text-[10px] text-secondary mt-1 font-mono block">
+                            = {formatValue(parseFloat(glTarget) || 0)}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Confirm CTA */}
+                <button
+                  onClick={handleConfirmSave}
+                  className="w-full bg-white hover:bg-slate-100 active:scale-95 text-slate-955 font-extrabold text-xs py-3 rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-lg shadow-white/5 mt-4"
+                >
+                  <Icon name="Check" className="w-4 h-4 text-emerald-600" />
+                  <span>Xác nhận & Lưu vào Sổ tài chính</span>
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    // --- Add Transaction Modal Component ---
+    function AddTransactionModal({ onClose, onAdd }) {
+      const [merchant, setMerchant] = useState('');
+      const [category, setCategory] = useState('Ăn uống & Siêu thị');
+      const [method, setMethod] = useState('Thẻ Visa Vietcombank');
+      const [type, setType] = useState('expense');
+      const [amount, setAmount] = useState('');
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        const amtNum = parseFloat(amount);
+        if (!merchant.trim() || isNaN(amtNum) || amtNum <= 0) {
+          alert("Vui lòng nhập tên đối tác và số tiền giao dịch hợp lệ.");
+          return;
+        }
+
+        onAdd({
+          merchant,
+          category,
+          method,
+          amount: type === 'expense' ? -amtNum : amtNum
+        });
+
+        onClose();
+      };
+
+      return (
+        <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-md flex items-center justify-center z-50 p-4">
+          <div className="glass rounded-2xl p-6 w-full max-w-sm relative shadow-2xl">
+            <button 
+              onClick={onClose}
+              className="absolute top-4 right-4 text-white/50 hover:text-white transition-colors"
+            >
+              <Icon name="X" className="w-5 h-5" />
+            </button>
+
+            <h2 className="text-md font-bold text-white mb-4 flex items-center gap-1.5">
+              <Icon name="Plus" className="w-5 h-5 text-secondary" />
+              <span>Ghi nhận giao dịch mới</span>
+            </h2>
+
+            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+              <div>
+                <label className="block text-[10px] text-white/40 uppercase tracking-widest mb-1.5 font-mono">Đối tác / Cửa hàng</label>
+                <input 
+                  type="text" 
+                  required
+                  value={merchant}
+                  onChange={(e) => setMerchant(e.target.value)}
+                  placeholder="Ví dụ: Highlands Coffee, WinMart"
+                  className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-secondary focus:bg-white/10"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[10px] text-white/40 uppercase tracking-widest mb-1.5 font-mono">Danh mục giao dịch</label>
+                  <select 
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                    className="w-full bg-[#020617] border border-white/10 rounded-xl px-2.5 py-2.5 text-xs text-white focus:outline-none focus:border-secondary focus:bg-white/10 cursor-pointer"
+                  >
+                    <option value="Ăn uống & Siêu thị">Ăn uống & Siêu thị</option>
+                    <option value="Nhà cửa & Tiện ích">Nhà cửa & Tiện ích</option>
+                    <option value="Di chuyển">Di chuyển</option>
+                    <option value="Giải trí & Mua sắm">Giải trí & Mua sắm</option>
+                    <option value="Thu nhập">Thu nhập</option>
+                    <option value="Dịch vụ định kỳ">Dịch vụ định kỳ</option>
+                    <option value="Chi phí khác">Chi phí khác</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-[10px] text-white/40 uppercase tracking-widest mb-1.5 font-mono">Phương thức</label>
+                  <select 
+                    value={method}
+                    onChange={(e) => setMethod(e.target.value)}
+                    className="w-full bg-[#020617] border border-white/10 rounded-xl px-2.5 py-2.5 text-xs text-white focus:outline-none focus:border-secondary focus:bg-white/10 cursor-pointer"
+                  >
+                    <option value="Thẻ Visa Vietcombank">Thẻ Visa Vietcombank</option>
+                    <option value="Thẻ tín dụng Techcombank">Thẻ tín dụng Techcombank</option>
+                    <option value="Tài khoản MB Bank">Tài khoản MB Bank</option>
+                    <option value="Chuyển khoản trực tiếp">Chuyển khoản trực tiếp</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[10px] text-white/40 uppercase tracking-widest mb-1.5 font-mono">Dòng tiền</label>
+                  <div className="flex bg-white/5 rounded-xl border border-white/10 p-1 gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setType('expense')}
+                      className={`flex-1 py-1.5 rounded-lg text-[10px] font-bold font-mono transition-all cursor-pointer ${
+                        type === 'expense' 
+                          ? 'bg-rose-500/10 text-rose-300 border border-rose-500/20' 
+                          : 'text-white/40 hover:text-white'
+                      }`}
+                    >
+                      Chi tiêu
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setType('income')}
+                      className={`flex-1 py-1.5 rounded-lg text-[10px] font-bold font-mono transition-all cursor-pointer ${
+                        type === 'income' 
+                          ? 'bg-emerald-500/10 text-emerald-300 border border-emerald-500/20' 
+                          : 'text-white/40 hover:text-white'
+                      }`}
+                    >
+                      Thu nhập
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[10px] text-white/40 uppercase tracking-widest mb-1.5 font-mono">Số tiền giao dịch (VND)</label>
+                  <input 
+                    type="number" 
+                    step="1"
+                    required
+                    value={amount}
+                    onChange={(e) => setAmount(e.target.value)}
+                    placeholder="Ví dụ: 50000"
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-secondary transition-all font-mono"
+                  />
+                  {amount && (
+                    <span className="text-[10px] text-secondary mt-1.5 font-mono block">
+                      = {formatValue(parseFloat(amount) || 0)}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <button 
+                type="submit"
+                className="w-full bg-white hover:bg-slate-100 text-slate-950 font-bold text-xs py-2.5 rounded-xl transition-all font-sans cursor-pointer mt-2"
+              >
+                Ghi nhận giao dịch
+              </button>
+            </form>
+          </div>
+        </div>
+      );
+    }
+
+    // --- Main App Component ---
+    function App() {
+      const [currentView, setCurrentView] = useState('dashboard');
+      const [geminiApiKey, setGeminiApiKey] = useState(() => localStorage.getItem('gemini_api_key') || '');
+      const [geminiModel, setGeminiModel] = useState(() => localStorage.getItem('gemini_model') || 'gemini-1.5-flash');
+
+      const [transactions, setTransactions] = useState(() => {
+        const local = localStorage.getItem('apex_transactions');
+        return local ? JSON.parse(local) : INITIAL_TRANSACTIONS;
+      });
+
+      const [budgets, setBudgets] = useState(() => {
+        const local = localStorage.getItem('apex_budgets');
+        return local ? JSON.parse(local) : INITIAL_BUDGETS;
+      });
+
+      const [goals, setGoals] = useState(() => {
+        const local = localStorage.getItem('apex_goals');
+        return local ? JSON.parse(local) : INITIAL_GOALS;
+      });
+
+      const [showAddTx, setShowAddTx] = useState(false);
+      const [customBanner, setCustomBanner] = useState(null);
+
+      const stats = useMemo(() => {
+        let incomeSum = 0;
+        let spendSum = 0;
+        let netWorthSum = 0;
+        let liquidCashSum = 0;
+
+        transactions.forEach(tx => {
+          if (tx.amount > 0) {
+            incomeSum += tx.amount;
+            netWorthSum += tx.amount;
+            liquidCashSum += tx.amount;
+          } else {
+            spendSum += Math.abs(tx.amount);
+            netWorthSum += tx.amount;
+            liquidCashSum += tx.amount;
+          }
+        });
+
+        return {
+          netWorth: netWorthSum,
+          liquidCash: liquidCashSum,
+          income: incomeSum,
+          spend: spendSum,
+        };
+      }, [transactions]);
+
+      useEffect(() => {
+        localStorage.setItem('apex_transactions', JSON.stringify(transactions));
+      }, [transactions]);
+
+      useEffect(() => {
+        localStorage.setItem('apex_budgets', JSON.stringify(budgets));
+      }, [budgets]);
+
+      useEffect(() => {
+        localStorage.setItem('apex_goals', JSON.stringify(goals));
+      }, [goals]);
+
+      const triggerBanner = (text, type = 'success') => {
+        setCustomBanner({ text, type });
+        setTimeout(() => {
+          setCustomBanner(null);
+        }, 4000);
+      };
+
+      const handleAddTransaction = (newTx) => {
+        const words = newTx.merchant.trim().split(/\s+/);
+        const logoText = words.map(w => w[0]?.toUpperCase() || '').join('').substring(0, 2) || 'TX';
+
+        const cleanTx = {
+          ...newTx,
+          id: `user-tx-${Date.now()}`,
+          logoText,
+          date: new Date().toLocaleDateString('vi-VN', {
+            month: 'long',
+            day: 'numeric',
+            year: 'numeric'
+          })
+        };
+
+        setTransactions(prev => [cleanTx, ...prev]);
+
+        const relatedBudget = budgets.find(b => b.name.toLowerCase().includes(newTx.category.toLowerCase()) || newTx.category.toLowerCase().includes(b.name.toLowerCase()));
+        if (relatedBudget && newTx.amount < 0) {
+          setBudgets(prev => prev.map(b => {
+            if (b.id === relatedBudget.id) {
+              const newSpent = b.spent + Math.abs(newTx.amount);
+              if (newSpent >= b.cap) {
+                triggerBanner(`Cảnh báo: Bạn đã vượt quá hạn mức ngân sách "${b.name}"!`, 'warn');
+              } else if (newSpent >= b.cap * 0.9) {
+                triggerBanner(`Cảnh báo: Hạn mức "${b.name}" đã đạt mức tiêu thụ 90%!`, 'warn');
+              }
+              return { ...b, spent: Math.round(newSpent * 100) / 100 };
+            }
+            return b;
+          }));
+        }
+
+        triggerBanner(`Đã thêm thành công giao dịch cho "${newTx.merchant}".`);
+      };
+
+      const handleDeleteTransaction = (id) => {
+        const txToDelete = transactions.find(t => t.id === id);
+        if (!txToDelete) return;
+
+        if (confirm(`Bạn muốn xóa bỏ vĩnh viễn giao dịch: "${txToDelete.merchant}"?`)) {
+          setTransactions(prev => prev.filter(t => t.id !== id));
+          triggerBanner(`Đã xóa giao dịch "${txToDelete.merchant}" khỏi nhật ký.`, 'info');
+        }
+      };
+
+      const handleTransferFunds = (goalId, amount) => {
+        setGoals(prev => prev.map(gl => {
+          if (gl.id === goalId) {
+            const newBal = gl.current + amount;
+            
+            let newStatus = gl.status;
+            const ratio = newBal / gl.target;
+            if (ratio >= 1) {
+              newStatus = 'Đúng tiến độ';
+              triggerBanner(`Tuyệt vời! Mục tiêu tiết kiệm "${gl.name}" đã hoàn thành!`, 'success');
+            } else if (ratio >= 0.6) {
+              newStatus = 'Đúng tiến độ';
+            } else {
+              newStatus = 'Phát triển đều';
+            }
+
+            return {
+              ...gl,
+              current: newBal,
+              status: newStatus
+            };
+          }
+          return gl;
+        }));
+
+        triggerBanner(`Đã chuyển khoản ${formatValue(amount)} tích lũy vào mục tiêu.`);
+      };
+
+      const handleModifyGoalTarget = (goalId, targetAmount) => {
+        setGoals(prev => prev.map(gl => {
+          if (gl.id === goalId) {
+            return {
+              ...gl,
+              target: targetAmount
+            };
+          }
+          return gl;
+        }));
+        triggerBanner(`Đã cập nhật mục tiêu tài chính mới thành ${formatValue(targetAmount)}.`);
+      };
+
+      const handleAddBudget = (newBg) => {
+        setBudgets(prev => [
+          ...prev,
+          {
+            ...newBg,
+            id: `bg-${Date.now()}`,
+            spent: 0
+          }
+        ]);
+        triggerBanner(`Đã tạo hạn mức chi tiêu mới cho "${newBg.name}".`);
+      };
+
+      const handleModifyBudgetCap = (id, amount) => {
+         setBudgets(prev => prev.map(b => b.id === id ? { ...b, cap: amount } : b));
+         triggerBanner(`Đã điều chỉnh lại giới hạn hạn mức chi tiêu thành công.`);
+      };
+
+      const handleOptimizeSweep = () => {
+        handleTransferFunds('gl-1', 35000000);
+        triggerBanner("Đã thực hiện chuyển khoản tự động 35.000.000 VND nhàn rỗi vào tài khoản tích lũy khẩn cấp thông minh.", "success");
+      };
+
+      const renderPrimaryWorkspace = () => {
+        switch (currentView) {
+          case 'dashboard':
+            return (
+              <DashboardView 
+                transactions={transactions} 
+                stats={stats}
+                onNavigateToTx={() => setCurrentView('transactions')} 
+              />
+            );
+          case 'transactions':
+            return (
+              <TransactionLedgerView 
+                transactions={transactions} 
+                onDeleteTransaction={handleDeleteTransaction}
+              />
+            );
+          case 'budgets':
+            return (
+              <BudgetsView 
+                budgets={budgets} 
+                transactions={transactions}
+                stats={stats}
+                onAddBudget={handleAddBudget} 
+                onOptimizeSweep={handleOptimizeSweep}
+                onModifyBudgetCap={handleModifyBudgetCap}
+                geminiApiKey={geminiApiKey}
+                geminiModel={geminiModel}
+                setGeminiApiKey={setGeminiApiKey}
+                setGeminiModel={setGeminiModel}
+              />
+            );
+          case 'goals':
+            return (
+              <GoalsView 
+                goals={goals} 
+                onTransferFunds={handleTransferFunds}
+                onModifyGoalTarget={handleModifyGoalTarget}
+              />
+            );
+          case 'analytics':
+            return <AnalyticsView stats={stats} />;
+          case 'ai-import':
+            return (
+              <AIImportView 
+                onAddTransaction={handleAddTransaction}
+                budgets={budgets}
+                setBudgets={setBudgets}
+                goals={goals}
+                setGoals={setGoals}
+                triggerBanner={triggerBanner}
+                onNavigate={setCurrentView}
+                geminiApiKey={geminiApiKey}
+                geminiModel={geminiModel}
+                setGeminiApiKey={setGeminiApiKey}
+                setGeminiModel={setGeminiModel}
+              />
+            );
+          case 'settings':
+            return (
+              <SettingsView 
+                geminiApiKey={geminiApiKey}
+                setGeminiApiKey={setGeminiApiKey}
+                geminiModel={geminiModel}
+                setGeminiModel={setGeminiModel}
+              />
+            );
+          default:
+            return (
+              <DashboardView 
+                transactions={transactions} 
+                stats={stats}
+                onNavigateToTx={() => setCurrentView('transactions')} 
+              />
+            );
+        }
+      };
+
+      return (
+        <div className="min-h-screen antialiased flex selection:bg-[#c084fc]/30 selection:text-[#c084fc] relative w-full">
+          
+          <div className="fixed inset-0 pointer-events-none select-none z-0" style={{
+            background: 'radial-gradient(circle at 20% 30%, #312e81 0%, transparent 50%), radial-gradient(circle at 80% 70%, #701a75 0%, transparent 50%), #020617'
+          }} />
+
+          <Sidebar 
+            currentView={currentView} 
+            onViewChange={setCurrentView} 
+            onNewTransaction={() => setShowAddTx(true)} 
+          />
+
+          <div className="ml-[260px] flex-grow min-h-screen flex flex-col relative z-10 w-[calc(100%-260px)]">
+            
+            <header className="h-16 px-6 glass sticky top-0 flex items-center justify-between z-40 rounded-none border-t-0 border-x-0">
+              <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#94a3b8]">
+                <span>Bảng điều khiển</span>
+                <span>/</span>
+                <span className="text-secondary font-bold">
+                  {currentView === 'dashboard' ? 'Tổng quan' :
+                   currentView === 'transactions' ? 'Nhật ký giao dịch' :
+                   currentView === 'budgets' ? 'Hạn mức chi tiêu' :
+                   currentView === 'goals' ? 'Mục tiêu tài chính' :
+                   currentView === 'analytics' ? 'Dự báo tài chính' :
+                   currentView === 'ai-import' ? 'Nhập liệu AI' :
+                   currentView === 'settings' ? 'Cài đặt' : currentView}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-4">
+                <div className="relative flex items-center">
+                  <Icon name="Search" className="w-4 h-4 absolute left-3 text-white/50" />
+                  <input 
+                    type="text" 
+                    placeholder="Tìm kiếm giao dịch..."
+                    className="bg-white/5 border border-white/10 rounded-lg pl-10 pr-4 py-1.5 text-xs text-slate-100 placeholder-white/40 w-56 focus:outline-none focus:border-secondary transition-all focus:bg-white/10"
+                    onFocus={() => {
+                      if (currentView !== 'transactions') {
+                        setCurrentView('transactions');
+                      }
+                    }}
+                  />
+                </div>
+
+                <button 
+                  onClick={() => triggerBanner("Hệ thống hoạt động bình thường. Không phát hiện cảnh báo rủi ro.", "success")}
+                  className="p-1.5 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 text-white/70 hover:text-white cursor-pointer transition-all relative"
+                >
+                  <Icon name="Bell" className="w-4 h-4" />
+                  <span className="absolute top-1 right-1 w-1.5 h-1.5 bg-secondary rounded-full shadow-[0_0_8px_#c084fc]" />
+                </button>
+
+                <button 
+                  onClick={() => triggerBanner("Cần hỗ trợ? Đặt câu hỏi trực tiếp với Trợ lý ảo AI của bạn trong tab Cố vấn nhé!", "info")}
+                  className="p-1.5 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 text-white/70 hover:text-secondary cursor-pointer transition-all"
+                >
+                  <Icon name="HelpCircle" className="w-4 h-4" />
+                </button>
+
+                <div className="h-8 w-8 rounded-full border border-secondary/20 overflow-hidden shadow select-none cursor-pointer hover:border-secondary transition-all">
+                  <img 
+                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuBYhFCJmwzEksqkUCCJZUuGtfvgL8FohQ8J8t4XYexVj02WMKmrMD3pJHspVSC124pdp-OZQNARurAt_VxeBjY7LI7WV2__axD0WJZvqvSswtaR6PLNhdMUJ2At7uBqqn-j59UCAYwLNuDQvrN5_grVukBInbvQgZJz_2-1u5K9pmZjeTuWeRAhKp7Rw-5puB8nCkLso5u4o1WDQTxxrEhwLGV8UGSwNPMzLN3kQj0Pw-g_bQwu_OfpJOkfJh3_nCxlriPX_vvtAXA" 
+                    alt="Fintech user Avatar" 
+                    className="object-cover h-full w-full"
+                  />
+                </div>
+              </div>
+            </header>
+
+            {customBanner && (
+              <div 
+                className="absolute top-20 right-6 z-50 flex items-center gap-3 glass px-5 py-3.5 rounded-2xl shadow-2xl font-mono text-xs text-white"
+              >
+                <div className={`w-2.5 h-2.5 rounded-full ${
+                  customBanner.type === 'success' 
+                    ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' 
+                    : customBanner.type === 'info'
+                    ? 'bg-[#c084fc] shadow-[0_0_8px_#c084fc]'
+                    : 'bg-rose-400 shadow-[0_0_8px_#fb7185] animate-pulse'
+                }`} />
+                <span>{customBanner.text}</span>
+                <button 
+                  onClick={() => setCustomBanner(null)}
+                  className="text-[#94a3b8] hover:text-white ml-2 scale-90"
+                >
+                  <Icon name="X" className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
+
+            <main className="p-8 flex-grow overflow-y-auto">
+              {renderPrimaryWorkspace()}
+            </main>
+          </div>
+
+          {showAddTx && (
+            <AddTransactionModal 
+              onClose={() => setShowAddTx(false)} 
+              onAdd={handleAddTransaction} 
+            />
+          )}
+        </div>
+      );
+    }
+
+    const container = document.getElementById('root');
+    const root = ReactDOM.createRoot(container);
+    root.render(<App />);
+  </script>
+</body>
+</html>

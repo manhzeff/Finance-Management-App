@@ -1,0 +1,6 @@
+{
+  "name": "ApexFinance",
+  "description": "Premium multi-view financial management dashboard featuring advanced investment and cash flow analytics, monthly budget configuration, and intelligent money coach alerts powered by Gemini AI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
